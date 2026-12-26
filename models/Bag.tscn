@@ -1,0 +1,35 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Material" path="res://materials/mat_203.tres" id="1_74jnj"]
+[ext_resource type="ArrayMesh" path="res://meshes/shape_7.res" id="2_ruitf"]
+[ext_resource type="Material" path="res://materials/mat_71.tres" id="3_vm68b"]
+[ext_resource type="ArrayMesh" path="res://meshes/shape_6.res" id="4_68ddc"]
+[ext_resource type="Material" path="res://materials/mat_194.tres" id="5_s6i1j"]
+[ext_resource type="ArrayMesh" path="res://meshes/shape_11.res" id="6_hq482"]
+
+[sub_resource type="MultiMesh" id="MultiMesh_5wq78"]
+transform_format = 1
+instance_count = 2
+mesh = ExtResource("4_68ddc")
+buffer = PackedFloat32Array(-0.78, 0, 0, 0, 0, 0.72, 0, 0.41, 0, 0, -1, -0.219, 0.78, 0, 0, 0, 0, 0.72, 0, 0.41, 0, 0, 1, 0.219)
+
+[sub_resource type="MultiMesh" id="MultiMesh_ypl2e"]
+transform_format = 1
+instance_count = 2
+mesh = ExtResource("6_hq482")
+buffer = PackedFloat32Array(0.262, 0, 0, 0, 0, 0.315, 0, 0.814, 0, 0, 0.187, -0.117, 0.262, 0, 0, 0, 0, 0.315, 0, 0.814, 0, 0, 0.187, 0.117)
+
+[node name="Bag" type="Node3D"]
+
+[node name="Part_7_203" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.889, 0, 0, 0, 0.829, 0, 0, 0, 0.428, 0, 0.423, 0)
+material_override = ExtResource("1_74jnj")
+mesh = ExtResource("2_ruitf")
+
+[node name="Part_6_71" type="MultiMeshInstance3D" parent="."]
+material_override = ExtResource("3_vm68b")
+multimesh = SubResource("MultiMesh_5wq78")
+
+[node name="Part_11_194" type="MultiMeshInstance3D" parent="."]
+material_override = ExtResource("5_s6i1j")
+multimesh = SubResource("MultiMesh_ypl2e")

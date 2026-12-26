@@ -1,0 +1,17 @@
+[gd_resource type="StandardMaterial3D" load_steps=4 format=3]
+
+[ext_resource type="Texture2D" path="res://textures/generated_190.png" id="1_2s1fh"]
+[ext_resource type="Texture2D" path="res://textures/asphalt_snow_nor_gl_1k.jpg" id="2_npb3i"]
+
+[ext_resource type="Texture2D" path="res://textures/asphalt_02_rough_1k.jpg" id="3_road"]
+
+[resource]
+albedo_texture = ExtResource("1_2s1fh")
+roughness = 0.95
+normal_enabled = true
+normal_scale = 0.45
+normal_texture = ExtResource("2_npb3i")
+uv1_scale = Vector3(8, 8, 1)
+texture_filter = 5
+roughness_texture = ExtResource("3_road")
+roughness_texture_channel = 1

@@ -1,0 +1,21 @@
+[gd_resource type="StandardMaterial3D" load_steps=4 format=3]
+
+[ext_resource type="Texture2D" path="res://textures/mosiadz.webp" id="1_uc00w"]
+[ext_resource type="Texture2D" path="res://textures/mosiadz-orm.webp" id="2_byb4f"]
+[ext_resource type="Texture2D" path="res://textures/mosiadz-n.webp" id="3_p4jku"]
+
+[resource]
+albedo_texture = ExtResource("1_uc00w")
+metallic_texture = ExtResource("2_byb4f")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("2_byb4f")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("3_p4jku")
+texture_filter = 5
+ao_enabled = true
+ao_texture = ExtResource("2_byb4f")
+ao_texture_channel = 0
+ao_light_affect = 0.15
+metallic = 1.0
+normal_scale = 0.23

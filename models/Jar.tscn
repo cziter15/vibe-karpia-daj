@@ -1,0 +1,31 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Material" path="res://materials/mat_401.tres" id="1_w7au8"]
+[ext_resource type="ArrayMesh" path="res://meshes/shape_10.res" id="2_b4uec"]
+[ext_resource type="Material" path="res://materials/mat_8.tres" id="3_voo1f"]
+[ext_resource type="Material" path="res://materials/mat_277.tres" id="4_xweum"]
+[ext_resource type="Material" path="res://materials/mat_23.tres" id="5_bsqnn"]
+[ext_resource type="ArrayMesh" path="res://meshes/shape_6.res" id="6_34vuu"]
+
+[node name="Jar" type="Node3D"]
+
+[node name="Part_10_401" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.439, 0, 0, 0, 0.538, 0, 0, 0, 0.439, 0, 0.272, 0)
+material_override = ExtResource("1_w7au8")
+mesh = ExtResource("2_b4uec")
+
+[node name="Part_10_8" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.478, 0, 0, 0, 0.071, 0, 0, 0, 0.478, 0, 0.559, 0)
+material_override = ExtResource("3_voo1f")
+mesh = ExtResource("2_b4uec")
+
+[node name="Part_10_277" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.442, 0, 0, 0, 0.316, 0, 0, 0, 0.442, 0, 0.287, 0)
+material_override = ExtResource("4_xweum")
+mesh = ExtResource("2_b4uec")
+
+[node name="Part_6_23" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.39, 0, 0, 0, 0.33, 0, 0, 0, 1, 0, 0.296, 0.229)
+material_override = ExtResource("5_bsqnn")
+cast_shadow = 0
+mesh = ExtResource("6_34vuu")

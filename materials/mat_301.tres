@@ -1,0 +1,14 @@
+[gd_resource type="StandardMaterial3D" load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://textures/generated_11.png" id="1_rieop"]
+[ext_resource type="Texture2D" path="res://textures/denim_fabric_nor_gl_1k.jpg" id="2_43fgh"]
+
+[resource]
+albedo_color = Color(0.408841, 0.399658, 0.450163, 1)
+albedo_texture = ExtResource("1_rieop")
+roughness = 0.83
+normal_enabled = true
+normal_scale = 0.45
+normal_texture = ExtResource("2_43fgh")
+uv1_scale = Vector3(2, 1, 1)
+texture_filter = 5

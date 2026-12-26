@@ -1,0 +1,22 @@
+[gd_resource type="StandardMaterial3D" load_steps=4 format=3]
+
+[ext_resource type="Texture2D" path="res://textures/sosna.webp" id="1_qs2eh"]
+[ext_resource type="Texture2D" path="res://textures/sosna-orm.webp" id="2_jyqcg"]
+[ext_resource type="Texture2D" path="res://textures/sosna-n.webp" id="3_rpsmo"]
+
+[resource]
+albedo_color = Color(0.462745, 0.317647, 0.231373, 1)
+albedo_texture = ExtResource("1_qs2eh")
+metallic_texture = ExtResource("2_jyqcg")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("2_jyqcg")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_scale = 0.45
+normal_texture = ExtResource("3_rpsmo")
+texture_filter = 5
+ao_enabled = true
+ao_texture = ExtResource("2_jyqcg")
+ao_texture_channel = 0
+ao_light_affect = 0.15
+metallic = 0.0

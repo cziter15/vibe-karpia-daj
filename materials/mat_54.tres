@@ -1,0 +1,13 @@
+[gd_resource type="StandardMaterial3D" load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://textures/generated_114.png" id="1_1elr0"]
+[ext_resource type="Texture2D" path="res://textures/white_plaster_02_nor_gl_1k.jpg" id="2_h228q"]
+
+[resource]
+albedo_texture = ExtResource("1_1elr0")
+roughness = 0.87
+normal_enabled = true
+normal_scale = 0.45
+normal_texture = ExtResource("2_h228q")
+uv1_scale = Vector3(2, 1, 1)
+texture_filter = 5

@@ -1,0 +1,320 @@
+[gd_scene load_steps=34 format=3]
+
+[ext_resource type="Material" path="res://materials/mat_196.tres" id="1_1loun"]
+[ext_resource type="ArrayMesh" path="res://meshes/shape_2.res" id="2_ctk21"]
+[ext_resource type="Material" path="res://materials/mat_197.tres" id="3_t0qwd"]
+[ext_resource type="ArrayMesh" path="res://meshes/shape_3.res" id="4_87kfa"]
+[ext_resource type="Material" path="res://materials/mat_163.tres" id="5_tkdvj"]
+[ext_resource type="Material" path="res://materials/mat_368.tres" id="6_v2yhk"]
+[ext_resource type="ArrayMesh" path="res://meshes/shape_75.res" id="7_3tjve"]
+[ext_resource type="Material" path="res://materials/mat_128.tres" id="8_oa6d8"]
+[ext_resource type="Material" path="res://materials/mat_129.tres" id="9_tr8jr"]
+[ext_resource type="Material" path="res://materials/mat_132.tres" id="10_tdp3r"]
+[ext_resource type="ArrayMesh" path="res://meshes/shape_7.res" id="11_ku7fv"]
+[ext_resource type="Material" path="res://materials/mat_292.tres" id="12_8gt7e"]
+[ext_resource type="Material" path="res://materials/mat_133.tres" id="13_itfxu"]
+[ext_resource type="Material" path="res://materials/mat_74.tres" id="14_k7t5k"]
+[ext_resource type="ArrayMesh" path="res://meshes/shape_77.res" id="15_ht074"]
+[ext_resource type="Material" path="res://materials/mat_130.tres" id="16_7ihsp"]
+[ext_resource type="Material" path="res://materials/mat_131.tres" id="17_xuyub"]
+[ext_resource type="ArrayMesh" path="res://meshes/shape_80.res" id="18_1kwev"]
+[ext_resource type="Material" path="res://materials/mat_124.tres" id="19_xgia2"]
+[ext_resource type="Material" path="res://materials/mat_125.tres" id="20_fpe2x"]
+[ext_resource type="Material" path="res://materials/mat_127.tres" id="21_mh6o2"]
+
+[sub_resource type="MultiMesh" id="MultiMesh_4loov"]
+transform_format = 1
+instance_count = 15
+mesh = ExtResource("2_ctk21")
+buffer = PackedFloat32Array(1, 0, 0, 0, 0, 0.081, 0, 0.49, 0, 0, 1.31, 0.39, 0.032, 0, 0, -0.5, 0, 0.027, 0, 0.57, 0, 0, 1.34, 0.39, 0.032, 0, 0, -0.5, 0, 0.027, 0, 0.705, 0, 0, 1.34, 0.39, 0.032, 0, 0, -0.5, 0, 0.027, 0, 0.84, 0, 0, 1.34, 0.39, 0.032, 0, 0, -0.5, 0, 0.027, 0, 0.975, 0, 0, 1.34, 0.39, 0.032, 0, 0, -0.5, 0, 0.027, 0, 1.11, 0, 0, 1.34, 0.39, 0.037, 0, 0, -0.5, 0, 0.77, 0, 0.77, 0, 0, 0.037, -0.271, 0.037, 0, 0, -0.5, 0, 0.77, 0, 0.77, 0, 0, 0.037, 1.051, 0.032, 0, 0, 0.5, 0, 0.027, 0, 0.57, 0, 0, 1.34, 0.39, 0.032, 0, 0, 0.5, 0, 0.027, 0, 0.705, 0, 0, 1.34, 0.39, 0.032, 0, 0, 0.5, 0, 0.027, 0, 0.84, 0, 0, 1.34, 0.39, 0.032, 0, 0, 0.5, 0, 0.027, 0, 0.975, 0, 0, 1.34, 0.39, 0.032, 0, 0, 0.5, 0, 0.027, 0, 1.11, 0, 0, 1.34, 0.39, 0.037, 0, 0, 0.5, 0, 0.77, 0, 0.77, 0, 0, 0.037, -0.271, 0.037, 0, 0, 0.5, 0, 0.77, 0, 0.77, 0, 0, 0.037, 1.051)
+
+[sub_resource type="MultiMesh" id="MultiMesh_0xba6"]
+transform_format = 1
+instance_count = 4
+mesh = ExtResource("4_87kfa")
+buffer = PackedFloat32Array(0.08, 0, 0, -0.42, 0, 0.23, 0, 0.23, 0, 0, 0.23, -0.16, 0.08, 0, 0, -0.42, 0, 0.23, 0, 0.23, 0, 0, 0.23, 0.94, 0.08, 0, 0, 0.42, 0, 0.23, 0, 0.23, 0, 0, 0.23, -0.16, 0.08, 0, 0, 0.42, 0, 0.23, 0, 0.23, 0, 0, 0.23, 0.94)
+
+[sub_resource type="MultiMesh" id="MultiMesh_03hwq"]
+transform_format = 1
+instance_count = 2
+mesh = ExtResource("2_ctk21")
+buffer = PackedFloat32Array(0.021184, -0.084504, 0, -0.246, 0.008957, 0.19987, 0, -0.045, 0, 0, 0.024, 0.204, 0.021184, 0.084504, 0, 0.246, -0.008957, 0.19987, 0, -0.045, 0, 0, 0.024, 0.204)
+
+[sub_resource type="MultiMesh" id="MultiMesh_luw2e"]
+transform_format = 1
+instance_count = 2
+mesh = ExtResource("11_ku7fv")
+buffer = PackedFloat32Array(0.164018, 0, -0.021366, -0.216, 0, 0.2, 0, -0.003, 0.09391, 0, 0.037316, 0.217, 0.164018, 0, 0.021366, 0.216, 0, 0.2, 0, -0.003, -0.09391, 0, 0.037316, 0.217)
+
+[sub_resource type="MultiMesh" id="MultiMesh_7himj"]
+transform_format = 1
+instance_count = 2
+mesh = ExtResource("2_ctk21")
+buffer = PackedFloat32Array(0.166621, 0, -0.022856, -0.216, 0, 0.03, 0, 0.087, 0.095401, 0, 0.03992, 0.234, 0.166621, 0, 0.022856, 0.216, 0, 0.03, 0, 0.087, -0.095401, 0, 0.03992, 0.234)
+
+[sub_resource type="MultiMesh" id="MultiMesh_yjhv2"]
+transform_format = 1
+instance_count = 2
+mesh = ExtResource("11_ku7fv")
+buffer = PackedFloat32Array(0.123939, -0.094275, 0, 0.19, 0.027715, 0.421588, 0, 0.305, 0, 0, 0.062, 0.294, 0.58, 0, 0, 0, 0, 0.72, 0, 0.16, 0, 0, 0.24, -0.33)
+
+[sub_resource type="MultiMesh" id="MultiMesh_hjbv2"]
+transform_format = 1
+instance_count = 2
+mesh = ExtResource("4_87kfa")
+buffer = PackedFloat32Array(0.036, 0, 0, -0.209, 0, 0.066, 0, -0.018, 0, 0, 0.042, 0.024, 0.036, 0, 0, 0.209, 0, 0.066, 0, -0.018, 0, 0, 0.042, 0.024)
+
+[sub_resource type="MultiMesh" id="MultiMesh_kb5wl"]
+transform_format = 1
+instance_count = 2
+mesh = ExtResource("18_1kwev")
+buffer = PackedFloat32Array(0.255, 0, 0, 0, 0, 0.183, 0, 0.197, 0, 0, 0.263, -0.027, 0.266, 0, 0, 0, 0, 0.076, 0, 0.155, 0, 0, 0.27, -0.008)
+
+[sub_resource type="MultiMesh" id="MultiMesh_67h4o"]
+transform_format = 1
+instance_count = 2
+mesh = ExtResource("4_87kfa")
+buffer = PackedFloat32Array(0.042, 0, 0, -0.215, 0, 0.098, 0, 0.073, 0, 0, 0.107, -0.015, 0.042, 0, 0, 0.215, 0, 0.098, 0, 0.073, 0, 0, 0.107, -0.015)
+
+[sub_resource type="MultiMesh" id="MultiMesh_t21yd"]
+transform_format = 1
+instance_count = 2
+mesh = ExtResource("11_ku7fv")
+buffer = PackedFloat32Array(0.458, 0, 0, 0, 0, 0.046, 0, 0.144, 0, 0, 0.446, 0.012, 0.458, 0, 0, 0, 0, 0.046, 0, 0.144, 0, 0, 0.446, 0.012)
+
+[sub_resource type="MultiMesh" id="MultiMesh_8gxox"]
+transform_format = 1
+instance_count = 6
+mesh = ExtResource("4_87kfa")
+buffer = PackedFloat32Array(0.102, 0, 0, 0, 0, 0.127, 0, 0, 0, 0, 0.097, 0, 0.048, 0, 0, 0.073, 0, 0.083, 0, 0.023, 0, 0, 0.05, 0.046, 0.029, 0, 0, -0.0645, 0, 0.073, 0, -0.066, 0, 0, 0.052, 0.049, 0.029, 0, 0, -0.0215, 0, 0.073, 0, -0.066, 0, 0, 0.052, 0.049, 0.029, 0, 0, 0.0215, 0, 0.073, 0, -0.066, 0, 0, 0.052, 0.049, 0.029, 0, 0, 0.0645, 0, 0.073, 0, -0.066, 0, 0, 0.052, 0.049)
+
+[sub_resource type="MultiMesh" id="MultiMesh_tkxtr"]
+transform_format = 1
+instance_count = 6
+mesh = ExtResource("4_87kfa")
+buffer = PackedFloat32Array(0.102, 0, 0, 0, 0, 0.127, 0, 0, 0, 0, 0.097, 0, 0.048, 0, 0, -0.073, 0, 0.083, 0, 0.023, 0, 0, 0.05, 0.046, 0.029, 0, 0, -0.0645, 0, 0.073, 0, -0.066, 0, 0, 0.052, 0.049, 0.029, 0, 0, -0.0215, 0, 0.073, 0, -0.066, 0, 0, 0.052, 0.049, 0.029, 0, 0, 0.0215, 0, 0.073, 0, -0.066, 0, 0, 0.052, 0.049, 0.029, 0, 0, 0.0645, 0, 0.073, 0, -0.066, 0, 0, 0.052, 0.049)
+
+[node name="Rival1" type="Node3D"]
+
+[node name="Part_2_196" type="MultiMeshInstance3D" parent="."]
+material_override = ExtResource("1_1loun")
+multimesh = SubResource("MultiMesh_4loov")
+
+[node name="Part_3_197" type="MultiMeshInstance3D" parent="."]
+material_override = ExtResource("3_t0qwd")
+multimesh = SubResource("MultiMesh_0xba6")
+
+[node name="Part_2_163" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.05, 0, 0, 0, 0.07, 0, 0, 0, 0.07, 0, 1.129, -0.283)
+material_override = ExtResource("5_tkdvj")
+mesh = ExtResource("2_ctk21")
+
+[node name="Actor" type="Node3D" parent="."]
+transform = Transform3D(0.93, 0, 0, 0, 0.973, 0, 0, 0, 1, 0, 0, -0.66)
+
+[node name="Pelvis" type="Node3D" parent="Actor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.86, 0)
+
+[node name="Spine" type="Node3D" parent="Actor/Pelvis"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 0)
+
+[node name="Part_75_368" type="MeshInstance3D" parent="Actor/Pelvis/Spine"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
+material_override = ExtResource("6_v2yhk")
+mesh = ExtResource("7_3tjve")
+
+[node name="Part_3_368" type="MeshInstance3D" parent="Actor/Pelvis/Spine"]
+transform = Transform3D(0.381, 0, 0, 0, 0.147, 0, 0, 0, 0.296, 0, 0.43, -0.026)
+material_override = ExtResource("6_v2yhk")
+mesh = ExtResource("4_87kfa")
+
+[node name="Part_2_128" type="MeshInstance3D" parent="Actor/Pelvis/Spine"]
+transform = Transform3D(0.018, 0, 0, 0, 0.76, 0, 0, 0, 0.019, 0, 0.1, 0.283)
+material_override = ExtResource("8_oa6d8")
+mesh = ExtResource("2_ctk21")
+
+[node name="Part_2_129" type="MultiMeshInstance3D" parent="Actor/Pelvis/Spine"]
+material_override = ExtResource("9_tr8jr")
+multimesh = SubResource("MultiMesh_03hwq")
+
+[node name="Part_3_132" type="MeshInstance3D" parent="Actor/Pelvis/Spine"]
+transform = Transform3D(0.328, 0, 0, 0, 0.096, 0, 0, 0, 0.32, 0, 0.554, 0)
+material_override = ExtResource("10_tdp3r")
+mesh = ExtResource("4_87kfa")
+
+[node name="Part_7_368" type="MultiMeshInstance3D" parent="Actor/Pelvis/Spine"]
+material_override = ExtResource("6_v2yhk")
+multimesh = SubResource("MultiMesh_luw2e")
+
+[node name="Part_2_292" type="MultiMeshInstance3D" parent="Actor/Pelvis/Spine"]
+material_override = ExtResource("12_8gt7e")
+multimesh = SubResource("MultiMesh_7himj")
+
+[node name="Part_2_133" type="MeshInstance3D" parent="Actor/Pelvis/Spine"]
+transform = Transform3D(0.042, 0, 0, 0, 0.083, 0, 0, 0, 0.018, 0, 0.36, 0.3)
+material_override = ExtResource("13_itfxu")
+mesh = ExtResource("2_ctk21")
+
+[node name="Part_7_292" type="MultiMeshInstance3D" parent="Actor/Pelvis/Spine"]
+material_override = ExtResource("12_8gt7e")
+multimesh = SubResource("MultiMesh_yjhv2")
+
+[node name="Part_2_368" type="MeshInstance3D" parent="Actor/Pelvis/Spine"]
+transform = Transform3D(0.47, 0, 0, 0, 0.23, 0, 0, 0, 0.06, 0, 0.02, -0.465)
+material_override = ExtResource("6_v2yhk")
+mesh = ExtResource("2_ctk21")
+
+[node name="Chest" type="Node3D" parent="Actor/Pelvis/Spine"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.32, 0)
+
+[node name="Neck" type="Node3D" parent="Actor/Pelvis/Spine/Chest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+
+[node name="Head" type="Node3D" parent="Actor/Pelvis/Spine/Chest/Neck"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.238, 0.03)
+
+[node name="Part_77_74" type="MeshInstance3D" parent="Actor/Pelvis/Spine/Chest/Neck/Head"]
+transform = Transform3D(0.212, 0, 0, 0, 0.274, 0, 0, 0, 0.211, 0, 0, 0.042)
+material_override = ExtResource("14_k7t5k")
+mesh = ExtResource("15_ht074")
+
+[node name="Part_3_130" type="MeshInstance3D" parent="Actor/Pelvis/Spine/Chest/Neck/Head"]
+transform = Transform3D(0.226, 0, 0, 0, 0.255, 0, 0, 0, 0.213, 0, 0.017, -0.052)
+material_override = ExtResource("16_7ihsp")
+mesh = ExtResource("4_87kfa")
+
+[node name="Part_3_131" type="MultiMeshInstance3D" parent="Actor/Pelvis/Spine/Chest/Neck/Head"]
+material_override = ExtResource("17_xuyub")
+multimesh = SubResource("MultiMesh_hjbv2")
+
+[node name="Part_80_292" type="MultiMeshInstance3D" parent="Actor/Pelvis/Spine/Chest/Neck/Head"]
+material_override = ExtResource("12_8gt7e")
+multimesh = SubResource("MultiMesh_kb5wl")
+
+[node name="Part_3_292" type="MultiMeshInstance3D" parent="Actor/Pelvis/Spine/Chest/Neck/Head"]
+material_override = ExtResource("12_8gt7e")
+multimesh = SubResource("MultiMesh_67h4o")
+
+[node name="Part_7_292" type="MultiMeshInstance3D" parent="Actor/Pelvis/Spine/Chest/Neck/Head"]
+material_override = ExtResource("12_8gt7e")
+multimesh = SubResource("MultiMesh_t21yd")
+
+[node name="Clavicle_L" type="Node3D" parent="Actor/Pelvis/Spine/Chest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 0.1, 0)
+
+[node name="Shoulder_L" type="Node3D" parent="Actor/Pelvis/Spine/Chest/Clavicle_L"]
+transform = Transform3D(1, 0, 0, 0, 0.882333, 0.470626, 0, -0.470626, 0.882333, -0.21, 0, 0.015)
+
+[node name="Part_3_368" type="MeshInstance3D" parent="Actor/Pelvis/Spine/Chest/Clavicle_L/Shoulder_L"]
+transform = Transform3D(0.144, 0, 0, 0, 0.264, 0, 0, 0, 0.14, -0.018, -0.165, 0)
+material_override = ExtResource("6_v2yhk")
+mesh = ExtResource("4_87kfa")
+
+[node name="Elbow_L" type="Node3D" parent="Actor/Pelvis/Spine/Chest/Clavicle_L/Shoulder_L"]
+transform = Transform3D(1, 0, 0, 0, 0.020795, 0.999784, 0, -0.999784, 0.020795, -0.027, -0.346, 0)
+
+[node name="Part_3_368" type="MeshInstance3D" parent="Actor/Pelvis/Spine/Chest/Clavicle_L/Shoulder_L/Elbow_L"]
+transform = Transform3D(0.117, 0, 0, 0, 0.24, 0, 0, 0, 0.124, 0, -0.155, 0)
+material_override = ExtResource("6_v2yhk")
+mesh = ExtResource("4_87kfa")
+
+[node name="Part_3_292" type="MeshInstance3D" parent="Actor/Pelvis/Spine/Chest/Clavicle_L/Shoulder_L/Elbow_L"]
+transform = Transform3D(0.118, 0, 0, 0, 0.069, 0, 0, 0, 0.118, 0, -0.31, 0)
+material_override = ExtResource("12_8gt7e")
+mesh = ExtResource("4_87kfa")
+
+[node name="Wrist_L" type="Node3D" parent="Actor/Pelvis/Spine/Chest/Clavicle_L/Shoulder_L/Elbow_L"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.423, 0)
+
+[node name="Part_3_124" type="MultiMeshInstance3D" parent="Actor/Pelvis/Spine/Chest/Clavicle_L/Shoulder_L/Elbow_L/Wrist_L"]
+material_override = ExtResource("19_xgia2")
+multimesh = SubResource("MultiMesh_8gxox")
+
+[node name="Clavicle_R" type="Node3D" parent="Actor/Pelvis/Spine/Chest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, 0.1, 0)
+
+[node name="Shoulder_R" type="Node3D" parent="Actor/Pelvis/Spine/Chest/Clavicle_R"]
+transform = Transform3D(1, 0, 0, 0, 0.882333, 0.470626, 0, -0.470626, 0.882333, 0.21, 0, 0.015)
+
+[node name="Part_3_368" type="MeshInstance3D" parent="Actor/Pelvis/Spine/Chest/Clavicle_R/Shoulder_R"]
+transform = Transform3D(0.144, 0, 0, 0, 0.264, 0, 0, 0, 0.14, 0.018, -0.165, 0)
+material_override = ExtResource("6_v2yhk")
+mesh = ExtResource("4_87kfa")
+
+[node name="Elbow_R" type="Node3D" parent="Actor/Pelvis/Spine/Chest/Clavicle_R/Shoulder_R"]
+transform = Transform3D(1, 0, 0, 0, 0.020795, 0.999784, 0, -0.999784, 0.020795, 0.027, -0.346, 0)
+
+[node name="Part_3_368" type="MeshInstance3D" parent="Actor/Pelvis/Spine/Chest/Clavicle_R/Shoulder_R/Elbow_R"]
+transform = Transform3D(0.117, 0, 0, 0, 0.24, 0, 0, 0, 0.124, 0, -0.155, 0)
+material_override = ExtResource("6_v2yhk")
+mesh = ExtResource("4_87kfa")
+
+[node name="Part_3_292" type="MeshInstance3D" parent="Actor/Pelvis/Spine/Chest/Clavicle_R/Shoulder_R/Elbow_R"]
+transform = Transform3D(0.118, 0, 0, 0, 0.069, 0, 0, 0, 0.118, 0, -0.31, 0)
+material_override = ExtResource("12_8gt7e")
+mesh = ExtResource("4_87kfa")
+
+[node name="Wrist_R" type="Node3D" parent="Actor/Pelvis/Spine/Chest/Clavicle_R/Shoulder_R/Elbow_R"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.423, 0)
+
+[node name="Part_3_124" type="MultiMeshInstance3D" parent="Actor/Pelvis/Spine/Chest/Clavicle_R/Shoulder_R/Elbow_R/Wrist_R"]
+material_override = ExtResource("19_xgia2")
+multimesh = SubResource("MultiMesh_tkxtr")
+
+[node name="Thigh_L" type="Node3D" parent="Actor/Pelvis"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.16, 0, 0)
+
+[node name="Part_3_125" type="MeshInstance3D" parent="Actor/Pelvis/Thigh_L"]
+transform = Transform3D(0.148, 0, 0, 0, 0.35, 0, 0, 0, 0.15, 0, -0.21, 0)
+material_override = ExtResource("20_fpe2x")
+mesh = ExtResource("4_87kfa")
+
+[node name="Knee_L" type="Node3D" parent="Actor/Pelvis/Thigh_L"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.415, 0)
+
+[node name="Part_3_125" type="MeshInstance3D" parent="Actor/Pelvis/Thigh_L/Knee_L"]
+transform = Transform3D(0.123, 0, 0, 0, 0.295, 0, 0, 0, 0.12, 0, -0.125, 0)
+material_override = ExtResource("20_fpe2x")
+mesh = ExtResource("4_87kfa")
+
+[node name="Ankle_L" type="Node3D" parent="Actor/Pelvis/Thigh_L/Knee_L"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.34, 0)
+
+[node name="Part_7_124" type="MeshInstance3D" parent="Actor/Pelvis/Thigh_L/Knee_L/Ankle_L"]
+transform = Transform3D(0.237, 0, 0, 0, 0.2, 0, 0, 0, 0.414, 0, 0, 0.06)
+material_override = ExtResource("19_xgia2")
+mesh = ExtResource("11_ku7fv")
+
+[node name="Part_7_127" type="MeshInstance3D" parent="Actor/Pelvis/Thigh_L/Knee_L/Ankle_L"]
+transform = Transform3D(0.244, 0, 0, 0, 0.069, 0, 0, 0, 0.431, 0, -0.07, 0.06)
+material_override = ExtResource("21_mh6o2")
+mesh = ExtResource("11_ku7fv")
+
+[node name="Thigh_R" type="Node3D" parent="Actor/Pelvis"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.16, 0, 0)
+
+[node name="Part_3_125" type="MeshInstance3D" parent="Actor/Pelvis/Thigh_R"]
+transform = Transform3D(0.148, 0, 0, 0, 0.35, 0, 0, 0, 0.15, 0, -0.21, 0)
+material_override = ExtResource("20_fpe2x")
+mesh = ExtResource("4_87kfa")
+
+[node name="Knee_R" type="Node3D" parent="Actor/Pelvis/Thigh_R"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.415, 0)
+
+[node name="Part_3_125" type="MeshInstance3D" parent="Actor/Pelvis/Thigh_R/Knee_R"]
+transform = Transform3D(0.123, 0, 0, 0, 0.295, 0, 0, 0, 0.12, 0, -0.125, 0)
+material_override = ExtResource("20_fpe2x")
+mesh = ExtResource("4_87kfa")
+
+[node name="Ankle_R" type="Node3D" parent="Actor/Pelvis/Thigh_R/Knee_R"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.34, 0)
+
+[node name="Part_7_124" type="MeshInstance3D" parent="Actor/Pelvis/Thigh_R/Knee_R/Ankle_R"]
+transform = Transform3D(0.237, 0, 0, 0, 0.2, 0, 0, 0, 0.414, 0, 0, 0.06)
+material_override = ExtResource("19_xgia2")
+mesh = ExtResource("11_ku7fv")
+
+[node name="Part_7_127" type="MeshInstance3D" parent="Actor/Pelvis/Thigh_R/Knee_R/Ankle_R"]
+transform = Transform3D(0.244, 0, 0, 0, 0.069, 0, 0, 0, 0.431, 0, -0.07, 0.06)
+material_override = ExtResource("21_mh6o2")
+mesh = ExtResource("11_ku7fv")

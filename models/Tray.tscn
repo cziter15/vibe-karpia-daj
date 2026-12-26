@@ -1,0 +1,47 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Material" path="res://materials/mat_194.tres" id="1_rxd5q"]
+[ext_resource type="ArrayMesh" path="res://meshes/shape_7.res" id="2_x34xi"]
+[ext_resource type="Material" path="res://materials/mat_70.tres" id="3_4e0w6"]
+[ext_resource type="ArrayMesh" path="res://meshes/shape_73.res" id="4_1u6d3"]
+[ext_resource type="ArrayMesh" path="res://meshes/shape_74.res" id="5_6o8rr"]
+[ext_resource type="Material" path="res://materials/mat_73.tres" id="6_m7oly"]
+[ext_resource type="ArrayMesh" path="res://meshes/shape_6.res" id="7_e8r8q"]
+[ext_resource type="Material" path="res://materials/mat_19.tres" id="8_fr18c"]
+[ext_resource type="ArrayMesh" path="res://meshes/shape_2.res" id="9_w36rd"]
+
+[sub_resource type="MultiMesh" id="MultiMesh_ljc1d"]
+transform_format = 1
+instance_count = 5
+mesh = ExtResource("2_x34xi")
+buffer = PackedFloat32Array(1.77, 0, 0, 0, 0, 0.824884, 0.022663, 0.983003, 0, -0.158641, 0.117841, -0.08838, 1.76, 0, 0, 0, 0, 0.060884, 0.029651, 0.607765, 0, -0.011709, 0.154175, 0.052013, 0.071, 0, 0, -0.85, 0, 0.817028, 0.028518, 0.995279, 0, -0.157131, 0.148283, -0.02455, 1.76, 0, 0, 0, 0, 0.060884, 0.029651, 1.383548, 0, -0.011709, 0.154175, -0.097185, 0.071, 0, 0, 0.85, 0, 0.817028, 0.028518, 0.995279, 0, -0.157131, 0.148283, -0.02455)
+
+[node name="Tray" type="Node3D"]
+
+[node name="Part_7_194" type="MultiMeshInstance3D" parent="."]
+material_override = ExtResource("1_rxd5q")
+multimesh = SubResource("MultiMesh_ljc1d")
+
+[node name="Part_73_70" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.878, 0, 0, 0, 0.8622, 0.165818, 0, -0.165818, 0.8622, 0, 1.00378, 0.01964)
+material_override = ExtResource("3_4e0w6")
+cast_shadow = 0
+mesh = ExtResource("4_1u6d3")
+
+[node name="Part_74_70" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.878, 0, 0, 0, 0.8622, 0.165818, 0, -0.165818, 0.8622, 0, 1.00378, 0.01964)
+material_override = ExtResource("3_4e0w6")
+cast_shadow = 0
+mesh = ExtResource("5_6o8rr")
+
+[node name="Part_6_73" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.62, 0, 0, 0, 0.335845, 0.188859, 0, -0.06459, 0.982004, 0.47, 0.846696, 0.230093)
+material_override = ExtResource("6_m7oly")
+cast_shadow = 0
+mesh = ExtResource("7_e8r8q")
+
+[node name="Part_2_19" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.652, 0, 0, 0, 0.726683, 0.002833, 0, -0.139756, 0.01473, 0, 1.034, 0.176761)
+material_override = ExtResource("8_fr18c")
+cast_shadow = 0
+mesh = ExtResource("9_w36rd")

@@ -1,0 +1,21 @@
+[gd_resource type="StandardMaterial3D" load_steps=4 format=3]
+
+[ext_resource type="Texture2D" path="res://textures/guma.webp" id="1_8nhfh"]
+[ext_resource type="Texture2D" path="res://textures/guma-orm.webp" id="2_6ckra"]
+[ext_resource type="Texture2D" path="res://textures/guma-n.webp" id="3_d5f3y"]
+
+[resource]
+albedo_texture = ExtResource("1_8nhfh")
+metallic_texture = ExtResource("2_6ckra")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("2_6ckra")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_scale = 0.45
+normal_texture = ExtResource("3_d5f3y")
+texture_filter = 5
+ao_enabled = true
+ao_texture = ExtResource("2_6ckra")
+ao_texture_channel = 0
+ao_light_affect = 0.15
+metallic = 0.0

@@ -1,0 +1,92 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Material" path="res://materials/mat_402.tres" id="1_xtley"]
+[ext_resource type="ArrayMesh" path="res://meshes/shape_3.res" id="2_aqokn"]
+[ext_resource type="Material" path="res://materials/mat_403.tres" id="3_wo6r5"]
+[ext_resource type="Material" path="res://materials/mat_404.tres" id="4_hvpiq"]
+[ext_resource type="ArrayMesh" path="res://meshes/shape_5.res" id="5_0jgvf"]
+[ext_resource type="Material" path="res://materials/mat_405.tres" id="6_aa4kc"]
+[ext_resource type="Material" path="res://materials/mat_406.tres" id="7_0pvpt"]
+[ext_resource type="Material" path="res://materials/mat_407.tres" id="8_puhll"]
+[ext_resource type="ArrayMesh" path="res://meshes/shape_2.res" id="9_q7nww"]
+
+[sub_resource type="MultiMesh" id="MultiMesh_adwfh"]
+transform_format = 1
+instance_count = 2
+mesh = ExtResource("2_aqokn")
+buffer = PackedFloat32Array(0.86, 0, 0, 0, 0, 0.54, 0, 0.76, 0, 0, 0.42, 0, 0.34, 0, 0, 0.95, 0, 0.23, 0, 0.62, 0, 0, 0.26, 0)
+
+[sub_resource type="MultiMesh" id="MultiMesh_sn2ww"]
+transform_format = 1
+instance_count = 2
+mesh = ExtResource("5_0jgvf")
+buffer = PackedFloat32Array(0.131986, -0.113386, 0, 0.56, 0.046688, 0.320537, 0, 1.19, 0, 0, 0.13, -0.21, 0.131986, -0.113386, 0, 0.56, 0.046688, 0.320537, 0, 1.19, 0, 0, 0.13, 0.21)
+
+[sub_resource type="MultiMesh" id="MultiMesh_aw0a5"]
+transform_format = 1
+instance_count = 2
+mesh = ExtResource("2_aqokn")
+buffer = PackedFloat32Array(0.044, 0, 0, 0.84, 0, 0.045, 0, 0.85, 0, 0, 0.04, -0.307, 0.044, 0, 0, 0.84, 0, 0.045, 0, 0.85, 0, 0, 0.04, 0.307)
+
+[sub_resource type="MultiMesh" id="MultiMesh_1c5yg"]
+transform_format = 1
+instance_count = 2
+mesh = ExtResource("5_0jgvf")
+buffer = PackedFloat32Array(0.064829, 0.122328, 0, 1.06, -0.028951, 0.273927, 0, 0.59, 0, 0, 0.071, -0.235, 0.064829, 0.122328, 0, 1.06, -0.028951, 0.273927, 0, 0.59, 0, 0, 0.071, 0.235)
+
+[node name="Boar" type="Node3D"]
+
+[node name="Part_3_402" type="MultiMeshInstance3D" parent="."]
+material_override = ExtResource("1_xtley")
+multimesh = SubResource("MultiMesh_adwfh")
+
+[node name="Part_3_403" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.5, 0, 0, 0, 0.44, 0, 0, 0, 0.37, 0.58, 0.76, 0)
+material_override = ExtResource("3_wo6r5")
+mesh = ExtResource("2_aqokn")
+
+[node name="Part_3_404" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.1, 0, 0, 0, 0.14, 0, 0, 0, 0.19, 1.21, 0.62, 0)
+material_override = ExtResource("4_hvpiq")
+mesh = ExtResource("2_aqokn")
+
+[node name="Part_5_402" type="MultiMeshInstance3D" parent="."]
+material_override = ExtResource("1_xtley")
+multimesh = SubResource("MultiMesh_sn2ww")
+
+[node name="Part_3_405" type="MultiMeshInstance3D" parent="."]
+material_override = ExtResource("6_aa4kc")
+cast_shadow = 0
+multimesh = SubResource("MultiMesh_aw0a5")
+
+[node name="Part_5_406" type="MultiMeshInstance3D" parent="."]
+material_override = ExtResource("7_0pvpt")
+multimesh = SubResource("MultiMesh_1c5yg")
+
+[node name="Leg0" type="Node3D" parent="."]
+transform = Transform3D(0.16, 0, 0, 0, 0.61, 0, 0, 0, 0.16, -0.47, 0.32, -0.22)
+
+[node name="Part_2_407" type="MeshInstance3D" parent="Leg0"]
+material_override = ExtResource("8_puhll")
+mesh = ExtResource("9_q7nww")
+
+[node name="Leg1" type="Node3D" parent="."]
+transform = Transform3D(0.16, 0, 0, 0, 0.61, 0, 0, 0, 0.16, 0.45, 0.32, -0.22)
+
+[node name="Part_2_407" type="MeshInstance3D" parent="Leg1"]
+material_override = ExtResource("8_puhll")
+mesh = ExtResource("9_q7nww")
+
+[node name="Leg2" type="Node3D" parent="."]
+transform = Transform3D(0.16, 0, 0, 0, 0.61, 0, 0, 0, 0.16, -0.47, 0.32, 0.22)
+
+[node name="Part_2_407" type="MeshInstance3D" parent="Leg2"]
+material_override = ExtResource("8_puhll")
+mesh = ExtResource("9_q7nww")
+
+[node name="Leg3" type="Node3D" parent="."]
+transform = Transform3D(0.16, 0, 0, 0, 0.61, 0, 0, 0, 0.16, 0.45, 0.32, 0.22)
+
+[node name="Part_2_407" type="MeshInstance3D" parent="Leg3"]
+material_override = ExtResource("8_puhll")
+mesh = ExtResource("9_q7nww")

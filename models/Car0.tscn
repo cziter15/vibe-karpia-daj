@@ -1,0 +1,347 @@
+[gd_scene load_steps=59 format=3]
+
+[ext_resource type="Material" path="res://materials/mat_17.tres" id="1_dfcvp"]
+[ext_resource type="ArrayMesh" path="res://meshes/shape_6.res" id="2_pmr6x"]
+[ext_resource type="Material" path="res://materials/mat_394.tres" id="3_mux4f"]
+[ext_resource type="ArrayMesh" path="res://meshes/shape_7.res" id="4_w1i15"]
+[ext_resource type="Material" path="res://materials/mat_90.tres" id="5_fiki2"]
+[ext_resource type="Material" path="res://materials/mat_196.tres" id="6_p2wia"]
+[ext_resource type="ArrayMesh" path="res://meshes/shape_2.res" id="7_68v4t"]
+[ext_resource type="Material" path="res://materials/mat_285.tres" id="8_cxcls"]
+[ext_resource type="Material" path="res://materials/mat_226.tres" id="9_r47f4"]
+[ext_resource type="Material" path="res://materials/mat_227.tres" id="10_tqkbm"]
+[ext_resource type="Material" path="res://materials/mat_228.tres" id="11_ikmjo"]
+[ext_resource type="ArrayMesh" path="res://meshes/shape_3.res" id="12_rxvxf"]
+[ext_resource type="Material" path="res://materials/mat_229.tres" id="13_e00wc"]
+[ext_resource type="ArrayMesh" path="res://meshes/shape_9.res" id="14_b8gfv"]
+[ext_resource type="Material" path="res://materials/mat_230.tres" id="15_aoyl2"]
+[ext_resource type="ArrayMesh" path="res://meshes/shape_102.res" id="16_qcp0u"]
+[ext_resource type="ArrayMesh" path="res://meshes/shape_103.res" id="17_e0mqf"]
+[ext_resource type="ArrayMesh" path="res://meshes/shape_104.res" id="18_mnw1n"]
+[ext_resource type="ArrayMesh" path="res://meshes/shape_105.res" id="19_idfhf"]
+[ext_resource type="Material" path="res://materials/mat_27.tres" id="20_w7ug8"]
+[ext_resource type="Material" path="res://materials/mat_231.tres" id="21_u6e36"]
+[ext_resource type="Material" path="res://materials/mat_91.tres" id="22_lnuwx"]
+[ext_resource type="Material" path="res://materials/mat_232.tres" id="23_jp6sp"]
+[ext_resource type="Material" path="res://materials/mat_234.tres" id="24_gx4l3"]
+[ext_resource type="Material" path="res://materials/mat_235.tres" id="25_11dhm"]
+[ext_resource type="Material" path="res://materials/mat_236.tres" id="26_5s4jp"]
+[ext_resource type="Material" path="res://materials/mat_197.tres" id="27_ij22q"]
+[ext_resource type="Material" path="res://materials/mat_237.tres" id="28_s0aut"]
+[ext_resource type="Material" path="res://materials/mat_183.tres" id="29_vfjft"]
+[ext_resource type="Material" path="res://materials/mat_18.tres" id="30_d1qdu"]
+[ext_resource type="Material" path="res://materials/mat_238.tres" id="31_37fbm"]
+[ext_resource type="Material" path="res://materials/mat_239.tres" id="32_6m0qd"]
+[ext_resource type="ArrayMesh" path="res://meshes/shape_82.res" id="33_45ovc"]
+[ext_resource type="ArrayMesh" path="res://meshes/shape_83.res" id="34_e21hi"]
+
+[sub_resource type="MultiMesh" id="MultiMesh_gp8ve"]
+transform_format = 1
+instance_count = 2
+mesh = ExtResource("4_w1i15")
+buffer = PackedFloat32Array(2.13, 0, 0, 0, 0, 0.91, 0, 0.793, 0, 0, 4.52, 0, 1.915, 0, 0, 0, 0, 0.105, 0, 1.83, 0, 0, 2.15, -0.54)
+
+[sub_resource type="MultiMesh" id="MultiMesh_vfq4w"]
+transform_format = 1
+instance_count = 2
+mesh = ExtResource("2_pmr6x")
+buffer = PackedFloat32Array(0, 0, -1, -0.93, 0, 0.64, 0, 1.51, 2.02, 0, 0, -0.54, 0, 0, 1, 0.93, 0, 0.64, 0, 1.51, -2.02, 0, 0, -0.54)
+
+[sub_resource type="MultiMesh" id="MultiMesh_ecalh"]
+transform_format = 1
+instance_count = 15
+mesh = ExtResource("7_68v4t")
+buffer = PackedFloat32Array(0.035, 0, 0, -0.93, 0, 0.038, 0, 1.25, 0, 0, 2.02, -0.54, 0.21, 0, 0, -1.07, 0, 0.103, 0, 1.3, 0, 0, 0.015, 0.373, 0.035, 0, 0, 0.93, 0, 0.038, 0, 1.25, 0, 0, 2.02, -0.54, 0.21, 0, 0, 1.07, 0, 0.103, 0, 1.3, 0, 0, 0.015, 0.373, 1.98, 0, 0, 0, 0, 0.034, 0, 0.639, 0, 0, 0.044, -2.27, 0.034, 0, 0, -1.07, 0, 0.047, 0, 1.09, 0, 0, 0.232, -0.64, 0.034, 0, 0, -1.07, 0, 0.047, 0, 1.09, 0, 0, 0.232, 0.64, 0.033, 0, 0, -1.065, 0, 0.075, 0, 0.51, 0, 0, 1.91, 0, 1.98, 0, 0, 0, 0, 0.034, 0, 0.639, 0, 0, 0.044, 2.27, 0.034, 0, 0, 1.07, 0, 0.047, 0, 1.09, 0, 0, 0.232, -0.64, 0.034, 0, 0, 1.07, 0, 0.047, 0, 1.09, 0, 0, 0.232, 0.64, 0.033, 0, 0, 1.065, 0, 0.075, 0, 0.51, 0, 0, 1.91, 0, 1.01, 0, 0, 0, 0, 0.021, 0, 0.862, 0, 0, 0.023, 2.268, 1.01, 0, 0, 0, 0, 0.021, 0, 0.925, 0, 0, 0.023, 2.268, 1.01, 0, 0, 0, 0, 0.021, 0, 0.988, 0, 0, 0.023, 2.268)
+
+[sub_resource type="MultiMesh" id="MultiMesh_sby78"]
+transform_format = 1
+instance_count = 6
+mesh = ExtResource("4_w1i15")
+buffer = PackedFloat32Array(0.62, 0, 0, -0.45, 0, 0.36638, 0.023722, 1.34, 0, -0.051631, 0.168337, -0.2, 0.34, 0, 0, -0.45, 0, 0.19, 0, 1.57, 0, 0, 0.15, -0.24, 0.59, 0, 0, -0.45, 0, 0.32, 0, 1.4, 0, 0, 0.16, -1.36, 0.62, 0, 0, 0.45, 0, 0.36638, 0.023722, 1.34, 0, -0.051631, 0.168337, -0.2, 0.34, 0, 0, 0.45, 0, 0.19, 0, 1.57, 0, 0, 0.15, -0.24, 0.59, 0, 0, 0.45, 0, 0.32, 0, 1.4, 0, 0, 0.16, -1.36)
+
+[sub_resource type="MultiMesh" id="MultiMesh_00edl"]
+transform_format = 1
+instance_count = 2
+mesh = ExtResource("4_w1i15")
+buffer = PackedFloat32Array(0.26, 0, 0, -1.07, 0, 0.15, 0, 1.3, 0, 0, 0.19, 0.47, 0.26, 0, 0, 1.07, 0, 0.15, 0, 1.3, 0, 0, 0.19, 0.47)
+
+[sub_resource type="MultiMesh" id="MultiMesh_2v346"]
+transform_format = 1
+instance_count = 15
+mesh = ExtResource("7_68v4t")
+buffer = PackedFloat32Array(1.78, 0, 0, 0, 0, 0.115, 0, 1.27, 0, 0, 0.41, 0.65, 0.025, 0, 0, 0.615, 0, 0.08014, -0.010874, 1.37, 0, 0.038712, 0.022511, 0.43, 0.021651, -0.0445, 0, 0.594234, 0.011256, 0.069403, -0.010874, 1.439785, 0.005437, 0.033526, 0.022511, 0.46371, 0.0125, -0.077076, 0, 0.5375, 0.019495, 0.04007, -0.010874, 1.490871, 0.009417, 0.019356, 0.022511, 0.488387, 0, -0.089, 0, 0.46, 0.022511, 0, -0.010874, 1.509569, 0.010874, 0, 0.022511, 0.49742, -0.0125, -0.077076, 0, 0.3825, 0.019495, -0.04007, -0.010874, 1.490871, 0.009417, -0.019356, 0.022511, 0.488387, -0.021651, -0.0445, 0, 0.325766, 0.011256, -0.069403, -0.010874, 1.439785, 0.005437, -0.033526, 0.022511, 0.46371, -0.025, 0, 0, 0.305, 0, -0.08014, -0.010874, 1.37, 0, -0.038712, 0.022511, 0.43, -0.021651, 0.0445, 0, 0.325766, -0.011256, -0.069403, -0.010874, 1.300215, -0.005437, -0.033526, 0.022511, 0.39629, -0.0125, 0.077076, 0, 0.3825, -0.019495, -0.04007, -0.010874, 1.249129, -0.009417, -0.019356, 0.022511, 0.371613, 0, 0.089, 0, 0.46, -0.022511, 0, -0.010874, 1.230431, -0.010874, 0, 0.022511, 0.36258, 0.0125, 0.077076, 0, 0.5375, -0.019495, 0.04007, -0.010874, 1.249129, -0.009417, 0.019356, 0.022511, 0.371613, 0.021651, 0.0445, 0, 0.594234, -0.011256, 0.069403, -0.010874, 1.300215, -0.005437, 0.033526, 0.022511, 0.39629, 0.31, 0, 0, 0.46, 0, 0.029715, -0.011309, 1.37, 0, 0.014354, 0.023412, 0.43, 0.32, 0, 0, 0, 0, 0.089, 0, 1.71, 0, 0, 0.047, 0.496)
+
+[sub_resource type="MultiMesh" id="MultiMesh_2noav"]
+transform_format = 1
+instance_count = 2
+mesh = ExtResource("14_b8gfv")
+buffer = PackedFloat32Array(0.072267, 0.08, -0.016424, 0.28, -0.016843, 0, -0.07411, 1.38, -0.016424, 0.352, 0.003733, 0.226, 0.073854, -0.06, 0.012589, 0.63, 0.01277, 0, -0.074919, 1.38, 0.012589, 0.352, 0.002146, 0.226)
+
+[sub_resource type="MultiMesh" id="MultiMesh_5d3p8"]
+transform_format = 1
+instance_count = 2
+mesh = ExtResource("12_rxvxf")
+buffer = PackedFloat32Array(0.068, 0, 0, 0.32, 0, 0.081, 0, 1.38, 0, 0, 0.067, 0.402, 0.068, 0, 0, 0.6, 0, 0.081, 0, 1.38, 0, 0, 0.067, 0.402)
+
+[sub_resource type="MultiMesh" id="MultiMesh_gtmjs"]
+transform_format = 1
+instance_count = 2
+mesh = ExtResource("7_68v4t")
+buffer = PackedFloat32Array(1.86, 0, 0, 0, 0, 0.64, -0.030181, 1.51, 0, 0.39, 0.049529, -1.745, 1.86, 0, 0, 0, 0, 0.64, 0.046135, 1.51, 0, -0.84, 0.035151, 0.89)
+
+[sub_resource type="MultiMesh" id="MultiMesh_6miab"]
+transform_format = 1
+instance_count = 4
+mesh = ExtResource("14_b8gfv")
+buffer = PackedFloat32Array(0.054, 0, 0, -0.93, 0, 0.64, -0.0281, 1.51, 0, 0.39, 0.046113, -1.745, 0.054, 0, 0, 0.93, 0, 0.64, -0.0281, 1.51, 0, 0.39, 0.046113, -1.745, 0.054, 0, 0, -0.93, 0, 0.64, 0.042953, 1.51, 0, -0.84, 0.032726, 0.89, 0.054, 0, 0, 0.93, 0, 0.64, 0.042953, 1.51, 0, -0.84, 0.032726, 0.89)
+
+[sub_resource type="MultiMesh" id="MultiMesh_b75oj"]
+transform_format = 1
+instance_count = 2
+mesh = ExtResource("4_w1i15")
+buffer = PackedFloat32Array(1.7949, 0, 0, 0, 0, 0.066, 0, 1.894, 0, 0, 2.05, -0.54, 1.91, 0, 0, 0, 0, 0.039, 0, 1.253, 0, 0, 0.87, 1.745)
+
+[sub_resource type="MultiMesh" id="MultiMesh_ytunw"]
+transform_format = 1
+instance_count = 2
+mesh = ExtResource("7_68v4t")
+buffer = PackedFloat32Array(2.04, 0, 0, 0, 0, 0.16, 0, 0.535, 0, 0, 0.069, -2.261, 2.04, 0, 0, 0, 0, 0.16, 0, 0.535, 0, 0, 0.069, 2.261)
+
+[sub_resource type="MultiMesh" id="MultiMesh_d23q5"]
+transform_format = 1
+instance_count = 2
+mesh = ExtResource("2_pmr6x")
+buffer = PackedFloat32Array(-0.67, 0, 0, 0, 0, 0.159, 0, 0.755, 0, 0, -1, -2.315, 0.67, 0, 0, 0, 0, 0.159, 0, 0.755, 0, 0, 1, 2.315)
+
+[sub_resource type="MultiMesh" id="MultiMesh_1vrdm"]
+transform_format = 1
+instance_count = 4
+mesh = ExtResource("7_68v4t")
+buffer = PackedFloat32Array(0.012, 0, 0, -1.069, 0, 0.59, 0, 0.836, 0, 0, 0.017, -0.98, 0.012, 0, 0, -1.069, 0, 0.59, 0, 0.836, 0, 0, 0.017, 0.3, 0.012, 0, 0, 1.069, 0, 0.59, 0, 0.836, 0, 0, 0.017, -0.98, 0.012, 0, 0, 1.069, 0, 0.59, 0, 0.836, 0, 0, 0.017, 0.3)
+
+[sub_resource type="MultiMesh" id="MultiMesh_rgtes"]
+transform_format = 1
+instance_count = 3
+mesh = ExtResource("7_68v4t")
+buffer = PackedFloat32Array(0.098, 0, 0, -0.93, 0, 0.61, 0, 1.525, 0, 0, 0.1, -0.37, 0.098, 0, 0, 0.93, 0, 0.61, 0, 1.525, 0, 0, 0.1, -0.37, 1.9, 0, 0, 0, 0, 0.063, 0, 1.83, 0, 0, 0.245, -1.673)
+
+[sub_resource type="MultiMesh" id="MultiMesh_we0nw"]
+transform_format = 1
+instance_count = 2
+mesh = ExtResource("7_68v4t")
+buffer = PackedFloat32Array(0.12, 0, 0, -0.962, 0, 0.092, 0, 0.998, 0, 0, 0.032, -2.262, 0.12, 0, 0, 0.962, 0, 0.092, 0, 0.998, 0, 0, 0.032, -2.262)
+
+[sub_resource type="MultiMesh" id="MultiMesh_v53sa"]
+transform_format = 1
+instance_count = 2
+mesh = ExtResource("14_b8gfv")
+buffer = PackedFloat32Array(0.003172, 0.61, 0.002076, -0.495, -0.018618, 0.095, 0.002442, 1.3575, 0.002076, -0.08, 0.018728, 1.245, 0.003172, 0.61, 0.002076, 0.345, -0.018618, 0.095, 0.002442, 1.3575, 0.002076, -0.08, 0.018728, 1.245)
+
+[sub_resource type="MultiMesh" id="MultiMesh_8yuo7"]
+transform_format = 1
+instance_count = 2
+mesh = ExtResource("14_b8gfv")
+buffer = PackedFloat32Array(0.012356, -0.5, 6.1e-05, -0.69, 0.041186, 0.15, -8.2e-05, 0.985, 6.1e-05, 0.001, 0.043, 2.2655, 0.012356, 0.5, -6.1e-05, 0.69, -0.041186, 0.15, -8.2e-05, 0.985, -6.1e-05, 0.001, 0.043, 2.2655)
+
+[sub_resource type="MultiMesh" id="MultiMesh_l8usa"]
+transform_format = 1
+instance_count = 2
+mesh = ExtResource("4_w1i15")
+buffer = PackedFloat32Array(0.481, 0, 0, -0.749, 0, 0.163, 0, 0.88, 0, 0, 0.1, 2.217, 0.481, 0, 0, 0.749, 0, 0.163, 0, 0.88, 0, 0, 0.1, 2.217)
+
+[sub_resource type="MultiMesh" id="MultiMesh_tsrbj"]
+transform_format = 1
+instance_count = 2
+mesh = ExtResource("2_pmr6x")
+buffer = PackedFloat32Array(1.53, 0, 0, -0.749, 0, 1.04, 0, 0.88, 0, 0, 1, 2.28, 1.53, 0, 0, 0.749, 0, 1.04, 0, 0.88, 0, 0, 1, 2.28)
+
+[sub_resource type="MultiMesh" id="MultiMesh_prtbk"]
+transform_format = 1
+instance_count = 2
+mesh = ExtResource("4_w1i15")
+buffer = PackedFloat32Array(0.55, 0, 0, -0.734, 0, 0.18, 0, 0.88, 0, 0, 0.1, -2.208, 0.55, 0, 0, 0.734, 0, 0.18, 0, 0.88, 0, 0, 0.1, -2.208)
+
+[sub_resource type="MultiMesh" id="MultiMesh_rr3yt"]
+transform_format = 1
+instance_count = 4
+mesh = ExtResource("33_45ovc")
+buffer = PackedFloat32Array(0, -1, 0, -0.978, 1, 0, 0, 0.432, 0, 0, 1, -1.42, 0, -1, 0, -0.978, 1, 0, 0, 0.432, 0, 0, 1, 1.42, 0, -1, 0, 0.978, 1, 0, 0, 0.432, 0, 0, 1, -1.42, 0, -1, 0, 0.978, 1, 0, 0, 0.432, 0, 0, 1, 1.42)
+
+[sub_resource type="MultiMesh" id="MultiMesh_ov7t2"]
+transform_format = 1
+instance_count = 4
+mesh = ExtResource("34_e21hi")
+buffer = PackedFloat32Array(0, -1, 0, -0.979, 1, 0, 0, 0.432, 0, 0, 1, -1.42, 0, -1, 0, -0.979, 1, 0, 0, 0.432, 0, 0, 1, 1.42, 0, -1, 0, 0.979, 1, 0, 0, 0.432, 0, 0, 1, -1.42, 0, -1, 0, 0.979, 1, 0, 0, 0.432, 0, 0, 1, 1.42)
+
+[sub_resource type="MultiMesh" id="MultiMesh_ki2hl"]
+transform_format = 1
+instance_count = 24
+mesh = ExtResource("12_rxvxf")
+buffer = PackedFloat32Array(0.015, 0, 0, -1.128, 0, 0.057, 0, 0.432, 0, 0, 0.057, -1.245, 0.015, 0, 0, -1.128, 0, 0.057, 0, 0.583554, 0, 0, 0.057, -1.3325, 0.015, 0, 0, -1.128, 0, 0.057, 0, 0.583554, 0, 0, 0.057, -1.5075, 0.015, 0, 0, -1.128, 0, 0.057, 0, 0.432, 0, 0, 0.057, -1.595, 0.015, 0, 0, -1.128, 0, 0.057, 0, 0.280446, 0, 0, 0.057, -1.5075, 0.015, 0, 0, -1.128, 0, 0.057, 0, 0.280446, 0, 0, 0.057, -1.3325, 0.015, 0, 0, -1.128, 0, 0.057, 0, 0.432, 0, 0, 0.057, 1.595, 0.015, 0, 0, -1.128, 0, 0.057, 0, 0.583554, 0, 0, 0.057, 1.5075, 0.015, 0, 0, -1.128, 0, 0.057, 0, 0.583554, 0, 0, 0.057, 1.3325, 0.015, 0, 0, -1.128, 0, 0.057, 0, 0.432, 0, 0, 0.057, 1.245, 0.015, 0, 0, -1.128, 0, 0.057, 0, 0.280446, 0, 0, 0.057, 1.3325, 0.015, 0, 0, -1.128, 0, 0.057, 0, 0.280446, 0, 0, 0.057, 1.5075, 0.015, 0, 0, 1.128, 0, 0.057, 0, 0.432, 0, 0, 0.057, -1.245, 0.015, 0, 0, 1.128, 0, 0.057, 0, 0.583554, 0, 0, 0.057, -1.3325, 0.015, 0, 0, 1.128, 0, 0.057, 0, 0.583554, 0, 0, 0.057, -1.5075, 0.015, 0, 0, 1.128, 0, 0.057, 0, 0.432, 0, 0, 0.057, -1.595, 0.015, 0, 0, 1.128, 0, 0.057, 0, 0.280446, 0, 0, 0.057, -1.5075, 0.015, 0, 0, 1.128, 0, 0.057, 0, 0.280446, 0, 0, 0.057, -1.3325, 0.015, 0, 0, 1.128, 0, 0.057, 0, 0.432, 0, 0, 0.057, 1.595, 0.015, 0, 0, 1.128, 0, 0.057, 0, 0.583554, 0, 0, 0.057, 1.5075, 0.015, 0, 0, 1.128, 0, 0.057, 0, 0.583554, 0, 0, 0.057, 1.3325, 0.015, 0, 0, 1.128, 0, 0.057, 0, 0.432, 0, 0, 0.057, 1.245, 0.015, 0, 0, 1.128, 0, 0.057, 0, 0.280446, 0, 0, 0.057, 1.3325, 0.015, 0, 0, 1.128, 0, 0.057, 0, 0.280446, 0, 0, 0.057, 1.5075)
+
+[node name="Car0" type="Node3D"]
+
+[node name="Part_6_17" type="MeshInstance3D" parent="."]
+transform = Transform3D(3.8, 0, 0, 0, 0, 1, 0, -6, 0, 0, 0.025, 0)
+material_override = ExtResource("1_dfcvp")
+cast_shadow = 0
+mesh = ExtResource("2_pmr6x")
+
+[node name="Part_7_394" type="MultiMeshInstance3D" parent="."]
+material_override = ExtResource("3_mux4f")
+multimesh = SubResource("MultiMesh_gp8ve")
+
+[node name="Part_6_90" type="MultiMeshInstance3D" parent="."]
+material_override = ExtResource("5_fiki2")
+cast_shadow = 0
+multimesh = SubResource("MultiMesh_vfq4w")
+
+[node name="Part_2_196" type="MultiMeshInstance3D" parent="."]
+material_override = ExtResource("6_p2wia")
+multimesh = SubResource("MultiMesh_ecalh")
+
+[node name="Part_7_285" type="MultiMeshInstance3D" parent="."]
+material_override = ExtResource("8_cxcls")
+multimesh = SubResource("MultiMesh_sby78")
+
+[node name="Part_7_226" type="MultiMeshInstance3D" parent="."]
+material_override = ExtResource("9_r47f4")
+multimesh = SubResource("MultiMesh_00edl")
+
+[node name="Part_2_226" type="MultiMeshInstance3D" parent="."]
+material_override = ExtResource("9_r47f4")
+multimesh = SubResource("MultiMesh_2v346")
+
+[node name="Part_7_227" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.48, 0, 0, 0, 0.41, 0, 0, 0, 0.31, 0.45, 1.34, 0.048)
+material_override = ExtResource("10_tqkbm")
+mesh = ExtResource("4_w1i15")
+
+[node name="Part_3_228" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.135, 0, 0, 0, 0.17, 0, 0, 0, 0.14, 0.45, 1.56, 0.073)
+material_override = ExtResource("11_ikmjo")
+mesh = ExtResource("12_rxvxf")
+
+[node name="Part_3_229" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.15, 0, 0, 0, 0.11, 0, 0, 0, 0.15, 0.45, 1.664, 0.068)
+material_override = ExtResource("13_e00wc")
+mesh = ExtResource("12_rxvxf")
+
+[node name="Part_9_227" type="MultiMeshInstance3D" parent="."]
+material_override = ExtResource("10_tqkbm")
+multimesh = SubResource("MultiMesh_2noav")
+
+[node name="Part_3_230" type="MultiMeshInstance3D" parent="."]
+material_override = ExtResource("15_aoyl2")
+multimesh = SubResource("MultiMesh_5d3p8")
+
+[node name="Part_2_90" type="MultiMeshInstance3D" parent="."]
+material_override = ExtResource("5_fiki2")
+cast_shadow = 0
+multimesh = SubResource("MultiMesh_gtmjs")
+
+[node name="Part_9_394" type="MultiMeshInstance3D" parent="."]
+material_override = ExtResource("3_mux4f")
+multimesh = SubResource("MultiMesh_6miab")
+
+[node name="Part_102_90" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.001, 0, 0)
+material_override = ExtResource("5_fiki2")
+cast_shadow = 0
+mesh = ExtResource("16_qcp0u")
+
+[node name="Part_103_90" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.001, 0, 0)
+material_override = ExtResource("5_fiki2")
+cast_shadow = 0
+mesh = ExtResource("17_e0mqf")
+
+[node name="Part_104_90" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.001, 0, 0)
+material_override = ExtResource("5_fiki2")
+cast_shadow = 0
+mesh = ExtResource("18_mnw1n")
+
+[node name="Part_105_90" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.001, 0, 0)
+material_override = ExtResource("5_fiki2")
+cast_shadow = 0
+mesh = ExtResource("19_idfhf")
+
+[node name="Part_7_27" type="MultiMeshInstance3D" parent="."]
+material_override = ExtResource("20_w7ug8")
+multimesh = SubResource("MultiMesh_b75oj")
+
+[node name="Part_2_231" type="MultiMeshInstance3D" parent="."]
+material_override = ExtResource("21_u6e36")
+multimesh = SubResource("MultiMesh_ytunw")
+
+[node name="Part_6_91" type="MultiMeshInstance3D" parent="."]
+material_override = ExtResource("22_lnuwx")
+cast_shadow = 0
+multimesh = SubResource("MultiMesh_d23q5")
+
+[node name="Part_2_232" type="MultiMeshInstance3D" parent="."]
+material_override = ExtResource("23_jp6sp")
+multimesh = SubResource("MultiMesh_1vrdm")
+
+[node name="Part_2_394" type="MultiMeshInstance3D" parent="."]
+material_override = ExtResource("3_mux4f")
+multimesh = SubResource("MultiMesh_rgtes")
+
+[node name="Part_2_234" type="MultiMeshInstance3D" parent="."]
+material_override = ExtResource("24_gx4l3")
+cast_shadow = 0
+multimesh = SubResource("MultiMesh_we0nw")
+
+[node name="Part_9_235" type="MultiMeshInstance3D" parent="."]
+material_override = ExtResource("25_11dhm")
+multimesh = SubResource("MultiMesh_v53sa")
+
+[node name="Part_2_236" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.53, 0, 0, 0, 0.042, 0, 0, 0, 0.044, 0, 1.744, -1.595)
+material_override = ExtResource("26_5s4jp")
+cast_shadow = 0
+mesh = ExtResource("7_68v4t")
+
+[node name="Part_7_197" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.99, 0, 0, 0, 0.31, 0, 0, 0, 0.06, 0, 0.735, 2.23)
+material_override = ExtResource("27_ij22q")
+mesh = ExtResource("4_w1i15")
+
+[node name="Part_7_237" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.69, 0, 0, 0, 0.14, 0, 0, 0, 0.026, 0, 0.57, 2.28)
+material_override = ExtResource("28_s0aut")
+cast_shadow = 0
+mesh = ExtResource("4_w1i15")
+
+[node name="Part_9_196" type="MultiMeshInstance3D" parent="."]
+material_override = ExtResource("6_p2wia")
+multimesh = SubResource("MultiMesh_8yuo7")
+
+[node name="Part_7_183" type="MultiMeshInstance3D" parent="."]
+material_override = ExtResource("29_vfjft")
+cast_shadow = 0
+multimesh = SubResource("MultiMesh_l8usa")
+
+[node name="Part_6_18" type="MultiMeshInstance3D" parent="."]
+material_override = ExtResource("30_d1qdu")
+cast_shadow = 0
+multimesh = SubResource("MultiMesh_tsrbj")
+
+[node name="Part_7_238" type="MultiMeshInstance3D" parent="."]
+material_override = ExtResource("31_37fbm")
+cast_shadow = 0
+multimesh = SubResource("MultiMesh_prtbk")
+
+[node name="Part_82_239" type="MultiMeshInstance3D" parent="."]
+material_override = ExtResource("32_6m0qd")
+multimesh = SubResource("MultiMesh_rr3yt")
+
+[node name="Part_83_196" type="MultiMeshInstance3D" parent="."]
+material_override = ExtResource("6_p2wia")
+multimesh = SubResource("MultiMesh_ov7t2")
+
+[node name="Part_3_197" type="MultiMeshInstance3D" parent="."]
+material_override = ExtResource("27_ij22q")
+multimesh = SubResource("MultiMesh_ki2hl")

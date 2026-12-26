@@ -1,0 +1,13 @@
+[gd_resource type="StandardMaterial3D" load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://textures/generated_153.png" id="1_ap76u"]
+[ext_resource type="Texture2D" path="res://textures/cobblestone_pavement_nor_gl_1k.jpg" id="2_132da"]
+
+[resource]
+albedo_texture = ExtResource("1_ap76u")
+roughness = 0.96
+normal_enabled = true
+normal_scale = 0.45
+normal_texture = ExtResource("2_132da")
+uv1_scale = Vector3(4, 15, 1)
+texture_filter = 5

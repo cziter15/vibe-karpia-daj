@@ -1,0 +1,13 @@
+[gd_resource type="StandardMaterial3D" load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://textures/lakier.webp" id="1_ormo3"]
+[ext_resource type="Texture2D" path="res://textures/lakier-n.webp" id="2_6cq5c"]
+
+[resource]
+albedo_color = Color(0.145098, 0.180392, 0.215686, 1)
+albedo_texture = ExtResource("1_ormo3")
+roughness = 0.68
+normal_enabled = true
+normal_scale = 0.45
+normal_texture = ExtResource("2_6cq5c")
+texture_filter = 5

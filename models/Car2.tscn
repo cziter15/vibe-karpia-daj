@@ -1,5 +1,7 @@
-[gd_scene load_steps=61 format=3]
+[gd_scene load_steps=63 format=3]
 
+[ext_resource type="ArrayMesh" path="res://meshes/car2_arches.res" id="n_car2_arches"]
+[ext_resource type="ArrayMesh" path="res://meshes/car2_body.res" id="n_car2_body"]
 [ext_resource type="Material" path="res://materials/mat_17.tres" id="1_6r6ha"]
 [ext_resource type="ArrayMesh" path="res://meshes/shape_6.res" id="2_gylix"]
 [ext_resource type="Material" path="res://materials/mat_397.tres" id="3_b3mt0"]
@@ -38,9 +40,9 @@
 
 [sub_resource type="MultiMesh" id="MultiMesh_twgyb"]
 transform_format = 1
-instance_count = 2
+instance_count = 1
 mesh = ExtResource("4_8bpbc")
-buffer = PackedFloat32Array(2.13, 0, 0, 0, 0, 0.91, 0, 0.793, 0, 0, 4.52, 0, 2.035, 0, 0, 0, 0, 0.105, 0, 2.14, 0, 0, 2.96, -0.575)
+buffer = PackedFloat32Array(2.035, 0, 0, 0, 0, 0.105, 0, 2.14, 0, 0, 2.96, -0.575)
 
 [sub_resource type="MultiMesh" id="MultiMesh_bi7uw"]
 transform_format = 1
@@ -357,3 +359,11 @@ multimesh = SubResource("MultiMesh_ot8jj")
 [node name="Part_3_197" type="MultiMeshInstance3D" parent="."]
 material_override = ExtResource("28_ck6gw")
 multimesh = SubResource("MultiMesh_tmf40")
+
+[node name="Body" type="MeshInstance3D" parent="."]
+material_override = ExtResource("3_b3mt0")
+mesh = ExtResource("n_car2_body")
+
+[node name="WheelArches" type="MeshInstance3D" parent="."]
+material_override = ExtResource("21_bf5au")
+mesh = ExtResource("n_car2_arches")

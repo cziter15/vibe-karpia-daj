@@ -60,7 +60,7 @@ var muted=false
 var record=false
 # Counters as they were when the current stage began, restored on retry.
 var checkpoint=[0,0]
-var quality=1
+var quality=2
 var confetti
 var voices=[]
 var tts_queue=[]
@@ -118,7 +118,19 @@ var boost=0.0
 var combo=0
 var last_s=0.0
 var best_time=0.0
+var best_times=[]
 var race_time=0.0
+# Stage to resume in the menu. Empty when no run is in progress.
+var progress_stage=""
+const PROGRESS_NAMES={"drive":"Droga do sklepu","parking":"Parking LIPA","race":"Wyścig po karpia","return":"Droga powrotna"}
+# 0 easy, 1 normal, 2 hard.
+var difficulty=1
+const DIFFICULTY_NAMES=["Łatwy","Normalny","Trudny"]
+# Music, voices and sound effects. 0 is off.
+var volume_levels=[3,3,3]
+const BUSES=["Muzyka","Głos","Efekty"]
+const VOLUME_NAMES=["wył.","35%","65%","100%"]
+const VOLUME_GAIN=[1.0,.35,.65,1.0]
 var ornaments=[]
 var found=0
 var keyring
@@ -132,16 +144,23 @@ var loading=false
 
 func _ready():
 	var score=ConfigFile.new()
-	if score.load("user://slalom.cfg")==OK:best_time=score.get_value("race","best",0.0)
+	if score.load("user://slalom.cfg")==OK:
+		best_time=score.get_value("race","best",0.0)
+		for t in score.get_value("race","times",[]):best_times.append(float(t))
+		best_times.sort()
+		if best_times.size()>5:best_times.resize(5)
+	if best_times.is_empty() and best_time>0:best_times.append(best_time)
+	read_progress()
 	ui=Interface.new(self)
 	read_options()
 	fade=ui.fade
-	if DisplayServer.get_name()!="headless":
-		voices=DisplayServer.tts_get_voices_for_language("pl")
-		read_sound()
 	tts_player=AudioStreamPlayer.new()
 	add_child(tts_player)
 	tts_player.finished.connect(_play_next_clip)
+	setup_buses()
+	if DisplayServer.get_name()!="headless":
+		voices=DisplayServer.tts_get_voices_for_language("pl")
+		read_sound()
 	$FX.stream=load("res://audio/tone.wav")
 	menu()
 
@@ -158,27 +177,65 @@ func menu():
 	$Music.stop()
 	fade.color.a=0
 	ui.backdrop.visible=true
-	ui.dialog("KARPIA DAJ!","GRUDZIEŃ 2014   /   NIEDZIELNY PORANEK\n\nGrażyna zostaje w domu. Znajdź klucze, jedź do sklepu LIPA i wygraj wyścig po ostatniego karpia!",[["GRAJ   →",start],["Jak grać?",help_page],["Skąd ten karp?",archive],["Ustawienia",settings],["Zakończ",quit_game]])
+	var entries=[]
+	if progress_stage!="":
+		entries.append(["KONTYNUUJ   •   "+PROGRESS_NAMES.get(progress_stage,"").to_upper(),continue_game])
+	entries.append(["NOWA GRA",start])
+	entries.append(["OPCJE",settings])
+	entries.append(["O GRZE",about])
+	entries.append(["WYJŚCIE",quit_game])
+	ui.dialog("KARPIA DAJ!","GRUDZIEŃ 2014   /   NIEDZIELNY PORANEK\n\nGrażyna zostaje w domu. Znajdź klucze, jedź do sklepu LIPA i wygraj wyścig po ostatniego karpia!",entries,"","main")
+
+func read_progress():
+	progress_stage=""
+	var cfg=ConfigFile.new()
+	if cfg.load("user://progress.cfg")==OK:
+		var id=str(cfg.get_value("progress","stage",""))
+		if PROGRESS_NAMES.has(id):progress_stage=id
+
+func save_progress(id):
+	progress_stage=id
+	var cfg=ConfigFile.new()
+	cfg.set_value("progress","stage",id)
+	cfg.save("user://progress.cfg")
+
+func clear_progress():
+	progress_stage=""
+	var cfg=ConfigFile.new()
+	cfg.set_value("progress","stage","")
+	cfg.save("user://progress.cfg")
+
+func continue_game():
+	if loading:return
+	match progress_stage:
+		"drive":drive(false)
+		"parking":parking()
+		"race":race()
+		"return":drive(true)
+		_:start()
 
 func quit_game():
 	get_tree().quit()
 
+func about():
+	ui.dialog("O grze","Gra powstała jako test harnessu, stworzona została przez Krzysztofa Strehlau z użyciem modeli: Claude Sonnet 5.6, OpenAI Astra 5.3, Qwen4 35B A3B, Suno V6 Mini, GPT Image v2",[["Jak grać?",help_page],["Skąd ten karp?",archive],["Wróć",menu]])
+
 func help_page():
 	if ui.mobile:
-		ui.dialog("Jak grać?","Lewy kciuk • ruch i jazda\nPrawy kciuk • obrót kamery\n⚡ • pchnięcie, chwyt, powrót auta\n✦ • szukaj bombek\nII • pauza\nKasa • przeciągaj produkty",[["Wróć",menu]])
+		ui.dialog("Jak grać?","Lewy kciuk • ruch i jazda\nPrawy kciuk • obrót kamery\n⚡ • pchnięcie, chwyt, powrót auta\n✦ • szukaj bombek\nII • pauza\nKasa • przeciągaj produkty",[["Wróć",about]])
 		return
-	ui.dialog("Jak grać?","WASD lub strzałki • ruch     Shift • bieg\nMysz • obrót     Kółko • zoom     F • bombki\nSpacja • pchnięcie lub chwyt     R • powrót auta\nWózek • najedź na strzałki turbo     Kasa • przeciągaj\nEsc • pauza      F11 • pełny ekran",[["Wróć",menu]])
+	ui.dialog("Jak grać?","WASD lub strzałki • ruch     Shift • bieg\nMysz • obrót     Kółko • zoom     F • bombki\nSpacja • pchnięcie lub chwyt     R • powrót auta\nWózek • najedź na strzałki turbo     Kasa • przeciągaj\nEsc • pauza      F11 • pełny ekran\nPad • lewy drążek ruch, prawy obrót, A akcja, B pauza, X bombki",[["Wróć",about]])
 
 func archive():
 	var pics=["wroclaw","warszawa","parking","karpie"]
 	var credits=["Wrocław  •  Julo / fotopolska.eu  •  domena publiczna","Warszawa  •  Panek  •  CC BY-SA 4.0","Tomaszów Mazowiecki  •  CC0","Karpie  •  Dezidor  •  CC BY-SA 3.0"]
-	ui.dialog("Skąd ten karp?","W grudniu 2014 roku promocje na karpia przyciągnęły tłumy. W tej historii to ty stajesz w kolejce.\n\n"+credits[archive_index],[["Następne zdjęcie",next_photo],["Wróć",menu]],pics[archive_index]+".jpg")
+	ui.dialog("Skąd ten karp?","W grudniu 2014 roku promocje na karpia przyciągnęły tłumy. W tej historii to ty stajesz w kolejce.\n\n"+credits[archive_index],[["Następne zdjęcie",next_photo],["Wróć",about]],pics[archive_index]+".jpg")
 
 func next_photo():
 	archive_index=(archive_index+1)%4
 	archive()
 
-var options=[2,1,1,1,1,1,1,1,1]
+var options=[3,2,2,1,2,2,1,2,1]
 const LABELS=["Skala 3D","MSAA","Limit FPS","V-Sync","Cienie","Opady","Mgła","Widok za oknem","Ekspozycja"]
 const VALUES=[["60%","75%","85%","100%","125%"],["wył.","2×","4×","8×"],["30","60","90","120","bez limitu"],["wył.","wł."],["wył.","krótkie","średnie","dalekie"],["wył.","lekkie","średnie","gęste"],["lekka","normalna","gęsta"],["480p","630p","720p","1080p"],["ciemniej","normalna","jaśniej"]]
 var courtyard
@@ -204,12 +261,15 @@ func apply_options():
 	var vp=get_viewport()
 	vp.scaling_3d_scale=[.6,.75,.85,1.,1.25][options[0]]
 	vp.msaa_3d=options[1]
+	# FXAA smooths thin wires and cart grids. Anisotropy keeps the road and floor textures sharp at a distance.
+	vp.screen_space_aa=Viewport.SCREEN_SPACE_AA_FXAA if options[1]>0 else Viewport.SCREEN_SPACE_AA_DISABLED
+	vp.anisotropic_filtering_level=[Viewport.ANISOTROPY_DISABLED,Viewport.ANISOTROPY_2X,Viewport.ANISOTROPY_4X,Viewport.ANISOTROPY_8X][options[1]]
 	Engine.max_fps=[30,60,90,120,0][options[2]]
 	if DisplayServer.get_name()!="headless":DisplayServer.window_set_vsync_mode(options[3])
 	post_effects()
 	env.tonemap_exposure=[.66,.78,.94][options[8]]
-	$Sun.directional_shadow_max_distance=[12,18,29,42][options[4]]
-	$Sun.shadow_enabled=stage=="Parking" and options[4]>0
+	$Sun.directional_shadow_max_distance=[16,24,34,48][options[4]]
+	$Sun.shadow_enabled=stage in ["Parking","Forest","Return"] and options[4]>0
 	env.fog_density=(.019 if stage in ["Forest","Return"] else (.009 if stage=="Parking" else .018))*[.68,1.,1.35][options[6]]
 	if is_instance_valid(level):
 		for child in level.get_children():
@@ -246,7 +306,18 @@ func save_options():
 	apply_options()
 
 func settings():
-	ui.dialog("Ustawienia","Zmiany obrazu zapisują się automatycznie.\n\nProfil   •   "+("Własny" if custom_profile else ["Niski","Średni","Wysoki","Ultra"][quality]),[["Zmień profil",change_quality],["Grafika szczegółowa",graphics.bind(0)],["Dźwięk   •   "+("wył." if muted else "wł."),toggle_settings],["Pełny ekran",fullscreen],["Wróć",settings_back]])
+	ui.dialog("Ustawienia","Zmiany obrazu zapisują się automatycznie.\n\nProfil   •   "+("Własny" if custom_profile else ["Niski","Średni","Wysoki","Ultra"][quality]),[["Zmień profil",change_quality],["Grafika szczegółowa",graphics.bind(0)],["Poziom trudności   •   "+DIFFICULTY_NAMES[difficulty],change_difficulty],["Dźwięk   •   "+("wył." if muted else "wł."),toggle_settings],["Muzyka   •   "+VOLUME_NAMES[volume_levels[0]],cycle_volume.bind(0)],["Głosy   •   "+VOLUME_NAMES[volume_levels[1]],cycle_volume.bind(1)],["Efekty   •   "+VOLUME_NAMES[volume_levels[2]],cycle_volume.bind(2)],["Pełny ekran",fullscreen],["Wróć",settings_back]])
+
+func change_difficulty():
+	difficulty=(difficulty+1)%DIFFICULTY_NAMES.size()
+	save_sound()
+	settings()
+
+func cycle_volume(i):
+	volume_levels[i]=(volume_levels[i]+1)%VOLUME_NAMES.size()
+	apply_volumes()
+	save_sound()
+	settings()
 
 func settings_back():
 	if mode=="paused":show_pause_menu()
@@ -338,14 +409,38 @@ func _notification(what):
 	# Pause when the player switches to another window.
 	if what==NOTIFICATION_APPLICATION_FOCUS_OUT and ui and not loading and mode!="paused":pause()
 
+func setup_buses():
+	for bus_name in BUSES:
+		if AudioServer.get_bus_index(bus_name)<0:
+			AudioServer.add_bus()
+			AudioServer.set_bus_name(AudioServer.bus_count-1,bus_name)
+	$Music.bus=BUSES[0]
+	tts_player.bus=BUSES[1]
+	$FX.bus=BUSES[2]
+	apply_volumes()
+
+func apply_volumes():
+	for i in BUSES.size():
+		var idx=AudioServer.get_bus_index(BUSES[i])
+		if idx<0:continue
+		AudioServer.set_bus_mute(idx,volume_levels[i]==0)
+		AudioServer.set_bus_volume_db(idx,linear_to_db(VOLUME_GAIN[volume_levels[i]]))
+
 func read_sound():
 	var cfg=ConfigFile.new()
-	if cfg.load("user://audio.cfg")==OK and bool(cfg.get_value("audio","muted",false))!=muted:mute()
+	if cfg.load("user://audio.cfg")==OK:
+		if bool(cfg.get_value("audio","muted",false))!=muted:mute()
+		difficulty=clampi(int(cfg.get_value("audio","difficulty",difficulty)),0,DIFFICULTY_NAMES.size()-1)
+		for i in volume_levels.size():
+			volume_levels[i]=clampi(int(cfg.get_value("audio","volume"+str(i),volume_levels[i])),0,VOLUME_NAMES.size()-1)
+	apply_volumes()
 
 func save_sound():
 	if DisplayServer.get_name()=="headless":return
 	var cfg=ConfigFile.new()
 	cfg.set_value("audio","muted",muted)
+	cfg.set_value("audio","difficulty",difficulty)
+	for i in volume_levels.size():cfg.set_value("audio","volume"+str(i),volume_levels[i])
 	cfg.save("user://audio.cfg")
 
 func toggle_settings():
@@ -449,6 +544,7 @@ func motor(parent,rate):
 	n.stream.loop_mode=AudioStreamWAV.LOOP_FORWARD
 	n.stream.loop_end=24000
 	n.pitch_scale=rate
+	n.bus=BUSES[2]
 	n.max_distance=38
 	n.unit_size=8
 	n.volume_db=-12
@@ -474,11 +570,28 @@ func pause():
 		show_pause_menu()
 
 func show_pause_menu():
-	ui.dialog("Pauza","Dowieź zakupy do domu." if previous=="return" else ui.task.text,[["Wznów",pause],["Ustawienia",settings],["Menu główne",menu]])
+	ui.dialog("Pauza","Dowieź zakupy do domu." if previous=="return" else ui.task.text,[["Wznów",pause],["Ponów etap",restart_stage],["Ustawienia",settings],["Menu główne",menu]])
+
+# Restart the stage the player is in, not the whole run.
+func restart_stage():
+	stop_speech()
+	paused_audio(false)
+	hits=checkpoint[0]
+	storno=checkpoint[1]
+	match previous:
+		"drive":drive(false)
+		"return":drive(true)
+		"parking":parking()
+		"race","tug","checkout","defense":race()
+		"final":finale()
+		_:start()
 
 func _input(e):
 	if not ui or loading:return
 	ui.touchscreen(e)
+	if e is InputEventJoypadButton:
+		if e.pressed:gamepad(e.button_index)
+		return
 	if e is InputEventKey and e.pressed and not e.echo:
 		if e.keycode==KEY_F and mode=="home":toggle_clue()
 		if ui.panel.visible and not ui.actions.is_empty():
@@ -520,6 +633,30 @@ func _input(e):
 			if e.button_index==MOUSE_BUTTON_WHEEL_UP:step=-step
 			zoom_target=clampf(zoom_target+step,ZOOM_MIN,ZOOM_MAX)
 
+# Gamepad: left stick moves, right stick turns the camera, A acts, B pauses or goes back.
+func gamepad(button):
+	if ui.panel.visible and not ui.actions.is_empty():
+		if button in [JOY_BUTTON_DPAD_UP,JOY_BUTTON_DPAD_DOWN]:
+			ui.select_button(ui.choice+(-1 if button==JOY_BUTTON_DPAD_UP else 1))
+		elif button==JOY_BUTTON_A:
+			ui.actions[ui.choice][1].call()
+		elif button in [JOY_BUTTON_B,JOY_BUTTON_START]:
+			if ui.actions[-1][0]=="Wróć":ui.actions[-1][1].call()
+			elif mode=="paused":pause()
+			elif mode in ["loss","end"]:menu()
+		return
+	match button:
+		JOY_BUTTON_A:
+			action()
+		JOY_BUTTON_B,JOY_BUTTON_START:
+			if mode in ["intro","final"]:action()
+			elif mode in ["loss","end"]:menu()
+			elif mode!="scan":pause()
+		JOY_BUTTON_X:
+			if mode=="home":toggle_clue()
+		JOY_BUTTON_Y:
+			if mode in ["drive","return"]:push=true
+
 func toggle_clue():
 	clue=(not clue) and found<5
 	nav_timer=0
@@ -554,7 +691,7 @@ func action():
 		"final":receipt()
 		"drive","return":push=true
 		"tug":
-			if tug_delay<=0 and age<4.4 and pulls<6:
+			if tug_delay<=0 and age<tug_limit() and pulls<6:
 				pulls+=1
 				tug_delay=.16
 				beep(.85+pulls*.16)
@@ -569,7 +706,10 @@ func axis():
 	if test_input!=null:return test_input
 	var x=int(Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT))-int(Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT))
 	var y=int(Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP))-int(Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN))
-	return (Vector2(x,y)+ui.stick).clamp(Vector2(-1,-1),Vector2.ONE)
+	var pad=Vector2(Input.get_joy_axis(0,JOY_AXIS_LEFT_X),-Input.get_joy_axis(0,JOY_AXIS_LEFT_Y))
+	if pad.length()<.22:pad=Vector2.ZERO
+	elif pad.length()>1:pad=pad.normalized()
+	return (Vector2(x,y)+ui.stick+pad).clamp(Vector2(-1,-1),Vector2.ONE)
 
 func spawn(id,pos=Vector3.ZERO,parent=null):
 	var n=load("res://models/"+id+".tscn").instantiate()
@@ -633,6 +773,22 @@ func tell(s,t=2.0):
 	line=s
 	notice=t
 
+# Difficulty: easy gives more hearts and time. Hard does the opposite.
+func max_hp():
+	return [6,5,4][difficulty]+(1 if found==5 and stage in ["Shop","Parking"] else 0)
+
+func rival_pace():
+	return [.88,1.0,1.08][difficulty]
+
+func tug_limit():
+	return [5.7,4.4,3.7][difficulty]
+
+func defense_goal():
+	return [8.0,10.0,13.0][difficulty]
+
+func defense_interval():
+	return [1.9,1.53,1.25][difficulty]
+
 func load_level(id,card=""):
 	if is_instance_valid(level):
 		remove_child(level)
@@ -676,7 +832,7 @@ func load_level(id,card=""):
 	hurt=0.0
 	notice=0.0
 	walk=0.0
-	hp=6 if found==5 and id in ["Shop","Parking"] else 5
+	hp=max_hp()
 	item=0
 	gate=0.0
 	push=false
@@ -779,6 +935,7 @@ func weather():
 
 func start():
 	paused_audio(false)
+	clear_progress()
 	carp=false
 	storno=0
 	hits=0
@@ -863,12 +1020,14 @@ func drive(back=false):
 	await load_level("Return" if back else "Forest")
 	mode="return" if back else "drive"
 	road=Road.new(self,back)
+	save_progress(mode)
 
 func parking():
 	checkpoint=[hits,storno]
 	await load_level("Parking")
 	music("karpia-daj")
 	mode="parking"
+	save_progress("parking")
 	yaw=.127
 	facing=yaw
 	set_zoom(1.0)
@@ -892,7 +1051,8 @@ func lose():
 	previous=mode
 	mode="loss"
 	paused_audio(true)
-	ui.dialog("Za wolno!" if previous=="drive" else "A ja tylko chciałem ryb!","Wyprzedź co najmniej cztery auta przed zjazdem do sklepu LIPA." if previous=="drive" else "Klienci wygrali starcie. Spróbuj pchnąć wózek chwilę przed kontaktem.",[["Jeszcze raz",retry],["Menu główne",menu]])
+	var why="Wyprzedź co najmniej cztery auta przed zjazdem do sklepu LIPA." if previous=="drive" else ("Dowieź zakupy do domu." if previous=="return" else "Klienci wygrali starcie. Spróbuj pchnąć wózek chwilę przed kontaktem.")
+	ui.dialog("Za wolno!" if previous in ["drive","return"] else "A ja tylko chciałem ryb!",why,[["Jeszcze raz",retry],["Menu główne",menu]])
 
 func retry():
 	stop_speech()
@@ -900,6 +1060,7 @@ func retry():
 	hits=checkpoint[0]
 	storno=checkpoint[1]
 	if previous=="drive":drive()
+	elif previous=="return":drive(true)
 	elif previous=="parking":parking()
 	else:race()
 
@@ -1219,11 +1380,11 @@ func walk_tick(dt,input):
 		spawn_timer-=dt
 		if spawn_timer<=0:
 			customer(1.82 if actors.size()%2 else -1.82,-13.6+actors.size()%3)
-			spawn_timer=1.53
+			spawn_timer=defense_interval()
 		target=Vector3(0,0,-19.8)
-		task="Broń zakupów   •   %d s"%ceili(10-defense)
-		bar=defense/10
-		if defense>=10:
+		task="Broń zakupów   •   %d s"%ceili(defense_goal()-defense)
+		bar=defense/defense_goal()
+		if defense>=defense_goal():
 			drive(true)
 			return
 	if mode!="home":encounters(dt)
@@ -1231,7 +1392,7 @@ func walk_tick(dt,input):
 	guide(target)
 	zoom=lerpf(zoom,zoom_target,1-exp(-dt*ZOOM_SMOOTHING))
 	follow()
-	var stats="Bombki %d/5   •   Cel za %d m"%[found,ceili(hero.position.distance_to(target))] if mode=="home" else "♥".repeat(hp)+"♡".repeat((6 if found==5 else 5)-hp)+"    "+str(ceili(hero.position.distance_to(target)))+" m"
+	var stats="Bombki %d/5   •   Cel za %d m"%[found,ceili(hero.position.distance_to(target))] if mode=="home" else "♥".repeat(hp)+"♡".repeat(maxi(0,max_hp()-hp))+"    "+str(ceili(hero.position.distance_to(target)))+" m"
 	hud(task,hint,stats,bar,line if notice>0 else "")
 
 func sample_course(s):
@@ -1304,6 +1465,7 @@ func race():
 	checkpoint=[hits,storno]
 	await load_level("Shop")
 	mode="race"
+	save_progress("race")
 	setup_pads()
 	notice=0.0
 	carp=false
@@ -1371,7 +1533,7 @@ func race_tick(dt,input):
 		c.lane=clampf(c.lane+c.slide*dt,-width,width)
 		c.vel*=exp(-dt*2.4)
 		var turn=absf(track(c.s+2)[1]-track(c.s-1)[1])/3
-		if moving:c.s=minf(finish+2.6,c.s+dt*maxf(1,(8.6 if i else 7.7)+c.vel+.55*sin(c.s*.37+i))/(1+.53*turn))
+		if moving:c.s=minf(finish+2.6,c.s+dt*maxf(1,(8.6 if i else 7.7)*rival_pace()+c.vel+.55*sin(c.s*.37+i))/(1+.53*turn))
 	space_carts()
 	cross_pads()
 	for c in opponents:
@@ -1434,8 +1596,12 @@ func tug():
 	record=best_time==0 or race_time<best_time
 	if DisplayServer.get_name()!="headless" and record:
 		best_time=race_time
+		best_times.append(race_time)
+		best_times.sort()
+		if best_times.size()>5:best_times.resize(5)
 		var score=ConfigFile.new()
 		score.set_value("race","best",best_time)
+		score.set_value("race","times",best_times)
 		score.save("user://slalom.cfg")
 	level.get_node("CourseMarks").queue_free()
 	for pad in pads:pad.node.queue_free()
@@ -1456,22 +1622,23 @@ func tug():
 	for child in tray.get_children():child.position.y-=1
 
 func tug_tick(dt):
+	var limit=tug_limit()
 	tug_delay=maxf(0,tug_delay-dt)
-	if pulls==6 and age<4.4:age=4.4
-	var release=clampf((age-4.4)/1.1,0,1)
+	if pulls==6 and age<limit:age=limit
+	var release=clampf((age-limit)/1.1,0,1)
 	var step=smoothstep(0,.54,age)
 	var effort=pulls/6.0
 	var shake=.044*sin(12*age)+tug_delay*.35
 	thief.position=Vector3(23-1.27*step,.045*absf(sin(clock*13)),-20.60+shake+effort*.074-release*1.52)
 	thief.rotation=Vector3(.055+effort*.022-shake,release*PI,.046*sin(age*11))
 	var actor=hero.get_node("Actor")
-	var side=smoothstep(0,.31,age)*(1-smoothstep(5.18,5.5,age))
-	var stride=smoothstep(.3,.62,age)*(1-smoothstep(4.83,5.17,age))
+	var side=smoothstep(0,.31,age)*(1-smoothstep(limit+.78,limit+1.1,age))
+	var stride=smoothstep(.3,.62,age)*(1-smoothstep(limit+.43,limit+.77,age))
 	actor.position=Vector3(-1.27*side/PEOPLE,.043*absf(sin(age*16))*(side-stride),(.68-1.03*stride)/PEOPLE)
 	actor.rotation.y=PI+.34*(side-stride)
 	rig.step(age*16,side-stride,.062*stride+.21*tug_delay)
 	enemy_rig.step(age*9,.12,.08)
-	if age>=4.4 and pulls==6 and not carp:
+	if age>=limit and pulls==6 and not carp:
 		carp=true
 		beep(2.2)
 	var arc=clampf(release*1.32,0,1) if carp else 0.0
@@ -1483,12 +1650,14 @@ func tug_tick(dt):
 			tray.reparent(hero,false)
 			tray.position=Vector3(0,1.08,-.63)
 		elif not carp and release>.06:tray.reparent(thief,true)
-	var tension=smoothstep(.42,.66,age)*(1-smoothstep(4.4,4.77,age))
+	var tension=smoothstep(.42,.66,age)*(1-smoothstep(limit,limit+.37,age))
 	rig.grip(tray,Vector3(.77,.06,.12),-1,tension)
 	enemy_rig.grip(tray,Vector3(.77,.06,-.12),1,tension if carp else 1.0)
 	look(Vector3(18.7+.34*sin(age*.57),2.5,-19.28),Vector3(22.07,1.65,-19.83))
-	hud("Ostatni karp   •   %.1f s"%maxf(0,4.4-age),"Spacja • szarpnij   |   Miejsce %d/3"%rank,"Chwyt   %d / 6"%pulls,pulls/6.0,"Wyrywaj!" if age<4.4 else ("Karp jest twój!" if carp else "Sprzed nosa!"))
-	if age>=5.5:
+	hud("Ostatni karp   •   %.1f s"%maxf(0,limit-age),"Spacja / A • szarpnij   |   Miejsce %d/3"%rank,"Chwyt   %d / 6"%pulls,pulls/6.0,"Wyrywaj!" if age<limit else ("Karp jest twój!" if carp else "Sprzed nosa!"))
+	if age>=limit+1.1:
+		# The thief leaves with the tray, or with empty hands. Hide him before the checkout starts.
+		thief.visible=false
 		mode="checkout"
 		hero.position=Vector3(23,0,-18.5)
 		hero.visible=true
@@ -1625,9 +1794,13 @@ func final_tick():
 
 func receipt():
 	stop_speech()
+	clear_progress()
 	mode="end"
 	var fish="KARP   ×   1" if carp else "ŚLEDZIE   ×   2"
-	ui.dialog("Wesołych Świąt!",fish+"\nBombki   %d / 5     •     Wyścig   %.2f s%s\nSTORNO   ×   %d\nOdepchniętych klientów   •   %d\nZa rok godzinę wcześniej!"%[found,race_time,"   •   NOWY REKORD!" if record else "",storno,hits],[["Zagraj jeszcze raz",start],["Menu główne",menu]])
+	var top=[]
+	for t in best_times.slice(0,mini(3,best_times.size())):top.append("%.2f s"%t)
+	var extra="" if top.size()<2 else "\nNajlepsze czasy   •   "+"   ".join(top)
+	ui.dialog("Wesołych Świąt!",fish+"\nBombki   %d / 5     •     Wyścig   %.2f s%s\nSTORNO   ×   %d\nOdepchniętych klientów   •   %d"%[found,race_time,"   •   NOWY REKORD!" if record else "",storno,hits]+extra+"\nZa rok godzinę wcześniej!",[["Zagraj jeszcze raz",start],["Menu główne",menu]])
 
 func _physics_process(dt):
 	var cursor=Input.MOUSE_MODE_VISIBLE
@@ -1644,6 +1817,9 @@ func _physics_process(dt):
 	notice-=dt
 	nav_timer-=dt
 	hurt-=dt
+	var rx=Input.get_joy_axis(0,JOY_AXIS_RIGHT_X)
+	var ry=Input.get_joy_axis(0,JOY_AXIS_RIGHT_Y)
+	if mode in FREE_LOOK and Vector2(rx,ry).length()>.18:turn_camera(Vector2(rx*dt*620,ry*dt*460))
 	var input=axis()
 	match mode:
 		"intro":intro()

@@ -183,7 +183,9 @@ func traffic(dt):
 	for i in cars.size():
 		var c=cars[i]
 		var s0=c.s
-		var gap=c.s-distance
+		# Distance to the car ahead, measured along the direction of travel.
+		# On the way home the player drives towards lower road coordinates, so the sign flips.
+		var gap=(distance-c.s) if returning else (c.s-distance)
 		var outward=signf(c.home) if c.home else (1 if i%2 else -1)
 		var target=(outward*4.05 if gap<30 and gap>5 and speed>7 else c.home*.74+.68*sin(elapsed*.57+i*2))
 		for g in bends:
@@ -228,7 +230,7 @@ func traffic(dt):
 						message=["Jeszcze jeden za mną!","Ale ciasno!","Teraz prosto do sklepu!"][passed%3]
 						host.say(message)
 						notice=2.5
-		if not c.passed and c.s<distance-4.83 and absf(lane)<5.55 and not stuck:
+		if not returning and not c.passed and c.s<distance-4.83 and absf(lane)<5.55 and not stuck:
 			c.passed=true
 			passed+=1
 			host.beep(1.5)

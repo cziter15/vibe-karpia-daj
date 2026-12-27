@@ -56,6 +56,9 @@ const METER=HUD_WIDTH-28
 var hint_card
 var navy=Color("091936")
 var gold=Color("ffda49")
+var column
+var sheet
+var big=false
 
 func rect(parent,n,x,y,w,h):
 	parent.add_child(n)
@@ -238,13 +241,13 @@ func _init(owner):
 	panel=rect(layer,Control.new(),0,0,1280,720)
 	fill(panel,Color("04102655"),0,0,1280,720)
 	# The card grows with its content and stays vertically centred.
-	var column=VBoxContainer.new()
+	column=VBoxContainer.new()
 	panel.add_child(column)
 	column.position=Vector2(48,0)
 	column.size=Vector2(340,720)
 	column.alignment=BoxContainer.ALIGNMENT_CENTER
 	column.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	var sheet=card(column,22,18,Color(0.025,0.07,0.15,.94))
+	sheet=card(column,22,18,Color(0.025,0.07,0.15,.94))
 	var body=stack(sheet,10)
 	title=line(body,30,gold)
 	text=line(body,14,Color("dbe7f5"),296)
@@ -289,16 +292,28 @@ func select_button(index):
 			style.bg_color=color.lightened(.18) if state=="hover" else (color.darkened(.16) if state=="pressed" else color)
 			b.add_theme_color_override("font_color" if state=="normal" else "font_"+state+"_color",navy if i==choice else Color.WHITE)
 
-func dialog(heading,description,options,image=""):
+func dialog(heading,description,options,image="",variant=""):
 	var old_choice=choice if panel.visible and title.text==heading else 0
+	# The main menu uses a wider column, larger type and taller buttons.
+	big=variant=="main"
 	actions=options
 	panel.visible=true
 	info.visible=false
+	var width=390 if big else 296
+	column.position=Vector2(70,0) if big else Vector2(48,0)
+	column.size=Vector2(440,720) if big else Vector2(340,720)
+	var frame=sheet.get_theme_stylebox("panel")
+	frame.content_margin_left=24 if big else 22
+	frame.content_margin_right=24 if big else 22
+	frame.content_margin_top=24 if big else 18
+	frame.content_margin_bottom=24 if big else 18
 	text.text=description
+	text.add_theme_font_size_override("font_size",17 if big else 14)
+	text.custom_minimum_size.x=width
 	title.text=heading
 	title.add_theme_font_override("font",heading_font)
-	var sz=40 if heading=="KARPIA DAJ!" else 28
-	while sz>22 and heading_font.get_string_size(heading,HORIZONTAL_ALIGNMENT_LEFT,-1,sz).x>296:sz-=1
+	var sz=(64 if big else 40) if heading=="KARPIA DAJ!" else (30 if big else 28)
+	while sz>22 and heading_font.get_string_size(heading,HORIZONTAL_ALIGNMENT_LEFT,-1,sz).x>width:sz-=1
 	title.add_theme_font_size_override("font_size",sz)
 	photo.visible=image!=""
 	if photo.visible:photo.texture=load("res://art/"+image)
@@ -307,6 +322,9 @@ func dialog(heading,description,options,image=""):
 		b.queue_free()
 	for i in options.size():
 		var b=button(list,options[i][0],options[i][1])
+		if big:
+			b.custom_minimum_size=Vector2(width,54)
+			b.add_theme_font_size_override("font_size",23)
 		b.mouse_entered.connect(select_button.bind(i))
 	select_button(old_choice)
 	release_touches()

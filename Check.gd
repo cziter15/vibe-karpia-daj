@@ -61,6 +61,52 @@ func run():
 	check(game.mode=="paused","Second focus loss keeps the pause")
 	game.pause()
 	check(game.mode=="parking","Resume after focus loss")
+	# Save and continue: a new game clears progress, leaving a stage stores it.
+	game.clear_progress()
+	game.menu()
+	check(game.progress_stage=="" and game.ui.list.get_child_count()==4,"Menu without continue")
+	game.drive()
+	check(game.mode=="drive" and game.progress_stage=="drive","Progress saved on drive")
+	game.menu()
+	check(game.ui.list.get_child_count()==5 and game.ui.list.get_child(0).text.begins_with("KONTYNUUJ"),"Continue button shown")
+	game.continue_game()
+	check(game.mode=="drive","Continue resumes drive")
+	game.pause()
+	game.restart_stage()
+	check(game.mode=="drive" and game.road.safe==0,"Restart stage from pause")
+	# Difficulty scales hearts and the tug window. Default is normal.
+	game.difficulty=0
+	game.start()
+	game.set_physics_process(false)
+	check(game.max_hp()==6 and game.tug_limit()>5.0,"Easy difficulty")
+	game.difficulty=2
+	check(game.max_hp()==4 and game.tug_limit()<4.0,"Hard difficulty")
+	game.difficulty=1
+	check(game.max_hp()==5 and is_equal_approx(game.tug_limit(),4.4),"Normal difficulty")
+	# Volume cycle changes a bus and goes back.
+	var before=game.volume_levels[0]
+	game.cycle_volume(0)
+	check(game.volume_levels[0]==(before+1)%4,"Volume cycle")
+	while game.volume_levels[0]!=before:game.cycle_volume(0)
+	# Gamepad buttons work in dialogs and in play.
+	var pad=func(button):
+		var e=InputEventJoypadButton.new()
+		e.button_index=button
+		e.pressed=true
+		game._input(e)
+	game.menu()
+	pad.call(JOY_BUTTON_DPAD_DOWN)
+	check(game.ui.choice==1,"Pad moves dialog choice")
+	pad.call(JOY_BUTTON_DPAD_UP)
+	game.start()
+	game.set_physics_process(false)
+	game.begin_walk()
+	pad.call(JOY_BUTTON_X)
+	check(game.clue,"Pad ornament search")
+	pad.call(JOY_BUTTON_B)
+	check(game.mode=="paused","Pad pause")
+	pad.call(JOY_BUTTON_B)
+	check(game.mode=="home","Pad resume")
 	for page in 3:
 		game.graphics(page)
 		check(game.ui.list.get_child_count()==5,"Graphics page "+str(page+1))

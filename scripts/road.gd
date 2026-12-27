@@ -1,6 +1,9 @@
 extends RefCounted
 
 const DATA=preload("res://scenes/Routes.res")
+# Wymiary dzika w metrach: wysokość środka tułowia i połowa szerokości.
+const BOAR_CENTER=.55
+const BOAR_HALF_WIDTH=.35
 var samples=DATA.get_meta("road")
 var circles=DATA.get_meta("circles")
 var bends=DATA.get_meta("chicanes")
@@ -13,6 +16,11 @@ var cam_yaw=0.0
 var steer=0.0
 var slip=0.0
 var pitch=0.0
+var pitch_v=0.0
+var roll=0.0
+var roll_v=0.0
+var knock=Vector3.ZERO
+var twist=0.0
 var safe=0.0
 var pos=Vector3.ZERO
 var stuck=""
@@ -65,11 +73,11 @@ func _init(game,back):
 		var car=game.spawn("Car"+str(1+i%3))
 		var home=[-4,4,-4,4,0,-4,4,0][i]
 		var engine=game.motor(car,.85+.064*(i%3))
-		cars.append({"node":car,"s":28.0+i*46,"lane":float(home),"home":home,"drift":0.0,"passed":false,"engine":engine})
+		cars.append({"node":car,"s":28.0+i*46,"lane":float(home),"home":home,"drift":0.0,"kick":0.0,"passed":false,"engine":engine})
 	for i in 4:
 		var boar=game.spawn("Boar")
 		boar.visible=false
-		pigs.append({"node":boar,"s":[99,305,416,599][i]+randf()*9,"side":1 if i%2==0 else -1,"t":0.0,"hit":false,"warn":false,"done":false})
+		pigs.append({"node":boar,"s":[99,305,416,599][i]+randf()*9,"side":1 if i%2==0 else -1,"t":0.0,"hit":false,"warn":false,"done":false,"vel":Vector3.ZERO,"roll":0.0,"spin":0.0,"floor":0.0,"pos":Vector3.ZERO,"yaw":0.0,"settle":0.0,"getup":0.0,"away":Vector3.ZERO})
 	for n in game.level.get_children():
 		if str(n.name).begins_with("Forest_"):
 			chunks.append([n,float(str(n.name).trim_prefix("Forest_"))])
@@ -114,6 +122,11 @@ func reset():
 	steer=0
 	slip=0
 	pitch=0
+	pitch_v=0
+	roll=0
+	roll_v=0
+	knock=Vector3.ZERO
+	twist=0
 	stuck=""
 	lane=0
 	immune=1.6
@@ -142,10 +155,18 @@ func move(dt,input):
 	steer=lerpf(steer,input.x,1-exp(-dt*(9 if input.x else 15)))
 	var turn=steer*signf(speed)*minf(.145*absf(speed),minf(1.42,(9.0 if snow else 19.0)/maxf(1,absf(speed))))
 	slip=lerpf(slip,-turn*minf(.22,absf(speed)*.004)*(1.6 if braking else 1.0)/grip,1-exp(-dt*grip*12))
-	pitch=lerpf(pitch,(speed-old)/maxf(.001,dt)*.002,1-exp(-dt*6))
+	# Suspension: damped springs for dive/squat and for leaning out of bends.
+	if dt>0:
+		var h=minf(dt,.033)
+		pitch_v+=((clampf((speed-old)/dt*.0026,-.05,.05)-pitch)*90-pitch_v*11)*h
+		pitch+=pitch_v*h
+		roll_v+=((clampf(turn*speed*.0032,-.065,.065)-roll)*75-roll_v*9)*h
+		roll+=roll_v*h
 	var mid=yaw+turn*dt*.5+slip
-	yaw+=turn*dt
-	pos+=Vector3(sin(mid),0,-cos(mid))*speed*dt
+	yaw+=(turn+twist)*dt
+	pos+=(Vector3(sin(mid),0,-cos(mid))*speed+knock)*dt
+	knock*=exp(-dt*5)
+	twist*=exp(-dt*6)
 	locate()
 	if absf(lane)>7.55 and not exit_lane():stuck="W zaspie!"
 	if distance< -6 or distance>684:stuck="Koniec drogi!"
@@ -169,11 +190,13 @@ func traffic(dt):
 			if absf((680-c.s if returning else c.s)-g.start-20)<38:target=outward*3.43
 		c.drift=lerpf(c.drift,(target-c.lane)*1.25,1-exp(-dt*3))
 		if started and absf(gap)>5:c.lane+=clampf(c.drift,-1.6,1.6)*dt
+		c.lane=clampf(c.lane+c.kick*dt,-5.0,5.0)
+		c.kick*=exp(-dt*4)
 		if started and not stuck and not (gap<0 and gap> -5.4 and absf(c.lane-lane)<2.25):c.s+=dt*(6.2+.22*i)
 		c.node.visible=gap> -30 and gap<105 and c.s<699 and arrival<0
 		c.engine.volume_db=-10 if c.node.visible else -80
 		if c.node.visible:
-			host.spin_wheels(c.node,c.s-s0)
+			host.spin_wheels(c.node,c.s-s0,clampf(-c.drift*.12,-.22,.22))
 			var p=sample(c.s,c.lane)
 			c.node.position=p[0]+Vector3.UP*.03
 			c.node.rotation=Vector3(-p[3],PI-p[1]-atan2(clampf(c.drift,-1.6,1.6),7),0)
@@ -188,7 +211,19 @@ func traffic(dt):
 				if push.length()>.001:
 					pos+=push
 					locate()
-					if push.dot(Vector3(sin(yaw),0,-cos(yaw)))*speed<0:speed*=.46
+					# Momentum exchange: both cars are shoved apart in proportion to the closing speed.
+					var normal=push.normalized()
+					var heading=Vector3(sin(yaw),0,-cos(yaw))
+					var other=sample(c.s,c.lane)[1]
+					var closing=(Vector3(sin(other),0,-cos(other))*(6.2+.22*i)-heading*speed).dot(normal)
+					if closing>.5:
+						var along=heading.dot(normal)
+						knock=(knock+normal*minf(closing,12)*.3).limit_length(5)
+						twist=clampf(twist+heading.cross(normal).y*-minf(closing,12)*.05,-.7,.7)
+						speed*=1-minf(.55,absf(along)*closing*.07)
+						c.kick=clampf(c.kick-normal.dot(Vector3(cos(other),0,sin(other)))*closing*.3,-4,4)
+						roll_v+=normal.dot(Vector3(cos(yaw),0,sin(yaw)))*.25
+						host.beep(.45)
 					if notice<=0:
 						message=["Jeszcze jeden za mną!","Ale ciasno!","Teraz prosto do sklepu!"][passed%3]
 						host.say(message)
@@ -208,22 +243,83 @@ func wildlife(dt,hint):
 		if gap>3 and not b.hit and b.t<2.35:hint="Dzik z lewej →" if b.side<0 else "← Dzik z prawej"
 		if not b.t and gap>maxf(14,speed*1.45):continue
 		b.t+=dt
-		var side=b.side*(11-b.t*7.6)
-		var p=sample(b.s,side)
 		b.node.visible=true
-		b.node.position=p[0]+Vector3.UP*(.04+.15*absf(sin(b.t*13)))
-		b.node.rotation.y=-p[1]+(PI if b.side>0 else 0.0)
-		for j in 4:b.node.get_node("Leg"+str(j)).rotation.z=.55*sin(b.t*17+j*PI/2)
-		if not b.hit and absf(side-lane)<2.05 and absf(gap)<2.75:
-			b.hit=true
-			speed*=.32
-			message="Osz ty leśna świnio!"
-			notice=1.5
-			host.say(message)
-		if b.t>3.1 or gap< -12:
+		if b.hit:
+			ragdoll(b,dt)
+		else:
+			var side=b.side*(11-b.t*7.6)
+			var p=sample(b.s,side)
+			b.node.position=p[0]+Vector3.UP*(.04+.15*absf(sin(b.t*13)))
+			b.node.rotation.y=-p[1]+(PI if b.side>0 else 0.0)
+			for j in 4:b.node.get_node("Leg"+str(j)).rotation.z=.55*sin(b.t*17+j*PI/2)
+			if absf(side-lane)<2.05 and absf(gap)<2.75:
+				b.hit=true
+				var away=Vector3(cos(p[1]),0,sin(p[1]))*b.side
+				var forward=Vector3(sin(p[1]),0,-cos(p[1]))
+				# Dzik przejmuje część pędu auta (prędkość sprzed hamowania).
+				b.vel=forward*speed*.55+away*2.3+Vector3.UP*(2.6+absf(speed)*.07)
+				b.away=away
+				b.pos=b.node.position
+				b.yaw=b.node.rotation.y
+				# Wysokość gruntu względem elevation(), bo dzik się przemieszcza.
+				b.floor=p[0].y-elevation(p[0].z)
+				b.spin=b.side*6.5
+				speed*=.32
+				message="Osz ty leśna świnio!"
+				notice=1.5
+				host.say(message)
+		if b.t>(8.0 if b.hit else 3.1) or gap< -12:
 			b.node.visible=false
 			b.done=true
 	return hint
+
+func ragdoll(b,dt):
+	b.vel.y-=9.8*dt
+	b.pos+=b.vel*dt
+	# b.s podąża za ciałem, żeby dzik nie znikał w locie.
+	var heading=sample(b.s)[1]
+	b.s+=(b.vel.x*sin(heading)-b.vel.z*cos(heading))*dt
+	# Kąt trzymany w zakresie -PI..PI, więc dzik nie odkręca pełnych obrotów.
+	b.roll=wrapf(b.roll+b.spin*dt,-PI,PI)
+	b.spin*=exp(-dt*.55)
+	var ground=elevation(b.pos.z)+b.floor
+	if b.pos.y<=ground:
+		b.pos.y=ground
+		if b.vel.y< -1.0:
+			# Odbicie ze stratą energii.
+			b.vel.y=-b.vel.y*.38
+			b.vel.x*=.7
+			b.vel.z*=.7
+			b.spin*=.5
+			host.beep(.8)
+		else:
+			b.vel.y=0
+			b.vel.x*=exp(-dt*3.5)
+			b.vel.z*=exp(-dt*3.5)
+			b.spin*=exp(-dt*12)
+			b.settle+=dt
+			if b.settle<=1.7:
+				# Leży na bliższym boku z rozrzuconymi nogami.
+				var flat=signf(b.roll if absf(b.roll)>.2 else b.side)*PI/2
+				b.roll=lerpf(b.roll,flat,1-exp(-dt*5))
+				for j in 4:
+					var leg=b.node.get_node("Leg"+str(j))
+					leg.rotation.z=lerpf(leg.rotation.z,.9 if j%2==0 else -.9,1-exp(-dt*6))
+			else:
+				# Wstaje, obraca się w stronę ucieczki i dopiero potem biegnie.
+				b.getup+=dt
+				b.roll=lerpf(b.roll,0,1-exp(-dt*4))
+				b.yaw=lerp_angle(b.yaw,atan2(-b.away.z,b.away.x),1-exp(-dt*5))
+				if absf(b.roll)<.35:
+					b.vel.x=b.away.x*2.6
+					b.vel.z=b.away.z*2.6
+					for j in 4:b.node.get_node("Leg"+str(j)).rotation.z=.55*sin(b.t*17+j*PI/2)
+	# Model obraca się wokół stóp, więc unosimy go, żeby nie wpadał pod ziemię.
+	var c=cos(b.roll)
+	var lift=BOAR_CENTER*c*c+BOAR_HALF_WIDTH*(1-c*c)-BOAR_CENTER*c
+	b.node.position=b.pos+Vector3.UP*lift
+	# Grzbiet leży wzdłuż lokalnej osi X. Ustawiamy kąt, zamiast go dodawać.
+	b.node.rotation=Vector3(b.roll,b.yaw,0)
 
 func tick(dt,input,recover):
 	elapsed+=dt
@@ -256,8 +352,8 @@ func tick(dt,input,recover):
 	if stuck:hint=stuck+"   R • wróć na asfalt"
 	for pair in chunks:pair[0].visible=absf(pair[1]-(680-distance if returning else distance))<155
 	player.position=pos+Vector3.UP*.03
-	player.rotation=Vector3(pitch+atan((elevation(pos.z-cos(yaw))-elevation(pos.z+cos(yaw)))*.5),-yaw,-steer*minf(.055,absf(speed)*.004))
-	host.spin_wheels(body,speed*dt)
+	player.rotation=Vector3(pitch+atan((elevation(pos.z-cos(yaw))-elevation(pos.z+cos(yaw)))*.5),-yaw,roll)
+	host.spin_wheels(body,speed*dt,-steer*.42*(1-.6*minf(1,absf(speed)/30)))
 	for l in lights:l.light_energy=3.2 if input.y<0 else .7
 	var v=absf(speed)
 	var shifts=[8.5,15,22,29]

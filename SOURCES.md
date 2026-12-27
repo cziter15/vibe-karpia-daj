@@ -46,3 +46,6 @@ Wygenerowano nowe kadry menu, parkingu i powrotu oraz tekstury parkietu, gresu i
 
 ## Zmiany w plikach zdjęć
 warszawa.jpg, parking.jpg i karpie.jpg zmniejszono do najwyżej 1600 px na dłuższym boku i zapisano ponownie jako JPEG; autorzy i licencje bez zmian.
+
+## Postacie
+Siatka bazowa, morfy sylwetek, szkielet i wagi: MakeHuman, zasoby CC0, https://github.com/makehumancommunity/makehuman . Ubrania, czapki, tekstury i animacje tworzy tools/make_humans.py. Twarze pochodzą z istniejącego atlasu textures/faces.webp.

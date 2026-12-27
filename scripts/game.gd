@@ -31,6 +31,11 @@ const ZOOM_MAX=1.55
 const ZOOM_STEP=.08
 const ZOOM_SMOOTHING=10.0
 const MAX_WHEEL_STEP=.45
+const WHEEL_RADIUS=.43
+const BAG_SCALE=.62
+# One factor for every person and shopping cart. Furniture and cars are built larger than life.
+const PEOPLE=1.3
+const PEOPLE_IDS=["Player","Wife","Person0","Person1","Person2","Person3","Rival0","Rival1","Trolley"]
 var facing=0.0
 var age=0.0
 var clock=0.0
@@ -202,7 +207,7 @@ func apply_options():
 	Engine.max_fps=[30,60,90,120,0][options[2]]
 	if DisplayServer.get_name()!="headless":DisplayServer.window_set_vsync_mode(options[3])
 	post_effects()
-	env.tonemap_exposure=[.87,1.,1.17][options[8]]
+	env.tonemap_exposure=[.66,.78,.94][options[8]]
 	$Sun.directional_shadow_max_distance=[12,18,29,42][options[4]]
 	$Sun.shadow_enabled=stage=="Parking" and options[4]>0
 	env.fog_density=(.019 if stage in ["Forest","Return"] else (.009 if stage=="Parking" else .018))*[.68,1.,1.35][options[6]]
@@ -221,9 +226,9 @@ func apply_options():
 # Screen effects follow the profile. Low keeps them all off.
 func post_effects():
 	env.glow_enabled=quality>=1
-	env.glow_intensity=.55
+	env.glow_intensity=.4
 	env.glow_bloom=.03
-	env.glow_hdr_threshold=.9
+	env.glow_hdr_threshold=1.0
 	env.glow_blend_mode=Environment.GLOW_BLEND_MODE_SCREEN
 	env.ssao_enabled=quality>=2
 	env.ssao_radius=.8
@@ -292,7 +297,7 @@ func windows():
 	window_camera.environment=env.duplicate()
 	var sky=window_camera.environment
 	sky.ambient_light_color=Color("c4dcff")
-	sky.ambient_light_energy=0.3
+	sky.ambient_light_energy=0.2
 	sky.fog_enabled=true
 	sky.fog_density=.007
 	sky.fog_sky_affect=0.0
@@ -389,33 +394,52 @@ func music(file):
 	$Music.stream=clip
 	$Music.play()
 
-# Rolls the wheels of a car whose local +Z points to its front bumper.
-func spin_wheels(car,dist):
-	if car==null or is_zero_approx(dist):return
-	if not car.has_meta("wheels"):car.set_meta("wheels",find_wheels(car,car))
+# Rolls (and steers) the wheels of a car whose local +Z points to its front bumper.
+# The "_90" meshes are the side windows, so wheels are rebuilt from the tyre and rim multimeshes.
+func spin_wheels(car,dist,steer=0.0):
+	if car==null:return
+	if not car.has_meta("wheels"):car.set_meta("wheels",build_wheels(car))
 	for wheel in car.get_meta("wheels"):
 		# The step is capped so that fast spokes do not appear to turn backwards.
-		var step=clampf(dist/wheel.radius,-MAX_WHEEL_STEP,MAX_WHEEL_STEP)
-		wheel.angle=fmod(wheel.angle+step,TAU)
-		var turn=Basis(wheel.axle,wheel.angle)
-		wheel.node.transform=wheel.rest*Transform3D(turn,wheel.center-turn*wheel.center)
+		var step=clampf(dist/WHEEL_RADIUS,-MAX_WHEEL_STEP,MAX_WHEEL_STEP)
+		wheel.spin.rotation.x=fmod(wheel.spin.rotation.x+step,TAU)
+		if wheel.front:wheel.pivot.rotation.y=steer
 
-# Collects the flat wheel faces and remembers their original transforms.
-func find_wheels(car,node):
+func build_wheels(car):
+	var tyres=car.get_node_or_null("Part_82_239")
+	var rims=car.get_node_or_null("Part_83_196")
+	if tyres==null or rims==null:return []
+	var metal=StandardMaterial3D.new()
+	metal.albedo_color=Color("d5dde6")
+	metal.metallic=.85
+	metal.roughness=.22
+	var spoke=BoxMesh.new()
+	spoke.size=Vector3(.03,.25,.06)
 	var wheels=[]
-	for child in node.get_children():
-		if child is MeshInstance3D and child.name.ends_with("_90") and child.mesh!=null:
-			var bounds=child.mesh.get_aabb()
-			var radius=maxf(bounds.size.y,bounds.size.z)*.5
-			if bounds.size.x<.01 and radius>.05:
-				wheels.append({
-					"node":child,
-					"rest":child.transform,
-					"center":bounds.get_center(),
-					"radius":radius*child.global_basis.get_scale().y,
-					"axle":(child.global_basis.inverse()*car.global_basis.x).normalized(),
-					"angle":0.0})
-		else:wheels.append_array(find_wheels(car,child))
+	for i in tyres.multimesh.instance_count:
+		var at=tyres.multimesh.get_instance_transform(i)
+		var pivot=Node3D.new()
+		car.add_child(pivot)
+		pivot.position=at.origin
+		var spin=Node3D.new()
+		pivot.add_child(spin)
+		for source in [tyres,rims]:
+			var part=MeshInstance3D.new()
+			part.mesh=source.multimesh.mesh
+			part.material_override=source.material_override
+			part.basis=source.multimesh.get_instance_transform(i).basis
+			spin.add_child(part)
+		for k in 5:
+			var bar=MeshInstance3D.new()
+			bar.mesh=spoke
+			bar.material_override=metal
+			var turn=Basis(Vector3.RIGHT,TAU*k/5.0)
+			bar.transform=Transform3D(turn,Vector3(signf(at.origin.x)*.16,0,0)+turn*Vector3(0,.13,0))
+			spin.add_child(bar)
+		wheels.append({"pivot":pivot,"spin":spin,"front":at.origin.z>0})
+	for n in ["Part_82_239","Part_83_196","Part_3_197"]:
+		var old=car.get_node_or_null(n)
+		if old!=null:old.visible=false
 	return wheels
 
 func motor(parent,rate):
@@ -549,6 +573,8 @@ func axis():
 
 func spawn(id,pos=Vector3.ZERO,parent=null):
 	var n=load("res://models/"+id+".tscn").instantiate()
+	# Children of a person (the carried bag) inherit the factor already.
+	if id in PEOPLE_IDS:n.scale=Vector3.ONE*PEOPLE
 	(level if parent==null else parent).add_child(n)
 	n.position=pos
 	if id in ["Car1","Car2","Car3"]:
@@ -581,7 +607,11 @@ func look(p,target):
 
 func hud(task,hint,stats,bar=1.0,msg=""):
 	ui.task.text=task
-	ui.hint.text=TOUCH_HINTS.get(mode,hint) if ui.mobile else hint
+	var tips=TOUCH_HINTS.get(mode,hint) if ui.mobile else hint
+	for gap in ["    ","   |   ","   •   ","   "]:tips=tips.replace(gap,"\n")
+	if tips!=ui.hint.text:
+		ui.hint.text=tips
+		ui.place_hint.call_deferred()
 	ui.stats.text=stats
 	ui.progress.value=clampf(bar,0,1)
 	ui.note.text=msg
@@ -646,7 +676,7 @@ func load_level(id,card=""):
 	$Sun.light_color=Color("a7c7ff") if forest else (Color("acc9ff") if outside else Color("f5faff"))
 	$Sun.rotation_degrees=Vector3(-32,-42,0) if outside else Vector3(-75,18,0)
 	env.ambient_light_color=Color("87a5d9") if forest else (Color("fff3e4") if id=="Home" else (Color("a7c7f5") if id=="Parking" else Color("e6f1ff")))
-	env.ambient_light_energy=0.3
+	env.ambient_light_energy={"Home":.14,"Shop":.16}.get(id,.2)
 	env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_sky_contribution=0.0
 	env.reflected_light_source=Environment.REFLECTION_SOURCE_DISABLED if id=="Home" else Environment.REFLECTION_SOURCE_SKY
@@ -663,6 +693,8 @@ func load_level(id,card=""):
 	if outside:weather()
 	env.sky=SKIES[id]
 	env.background_energy_multiplier=1.15 if forest else 1.0
+	# Lamps saved in the scenes.
+	for lamp in level.find_children("*","OmniLight3D",true,false):lamp.light_energy*=.72
 	if id=="Home":
 		windows()
 		install_mirrors()
@@ -682,7 +714,7 @@ func load_level(id,card=""):
 				var ceiling=OmniLight3D.new()
 				level.add_child(ceiling)
 				ceiling.position=Vector3(x,4.35,z)
-				ceiling.light_energy=3.6
+				ceiling.light_energy=2.4
 				ceiling.light_color=Color("f1f8ff")
 				ceiling.omni_range=8.6
 				ceiling.distance_fade_enabled=true
@@ -693,7 +725,7 @@ func load_level(id,card=""):
 			level.add_child(light)
 			light.position=Vector3(x,3.55,-19.5)
 			light.omni_range=7
-			light.light_energy=2.3
+			light.light_energy=1.7
 			light.light_color=Color("fce4c5") if x>0 else Color("def2ff")
 
 func soft_particle():
@@ -756,11 +788,11 @@ func intro():
 		s="Niedzielna pobudka"
 	elif age<8:
 		idx=1
-		look(Vector3(.1,1.76,1.6-(age-2)*.34),Vector3(1.14,1.63,-1.62))
+		look(Vector3(.1,2.25,1.9-(age-2)*.34),Vector3(1.14,2.08,-1.62))
 		s="Janusz! Wstawaj i zasuwaj do sklepu LIPA po karpia!"
 	else:
 		idx=2
-		look(Vector3(-.6,1.65,2.3+age*.09),Vector3(-2,1.47,4.77))
+		look(Vector3(-.6,2.15,2.0+age*.09),Vector3(-2,1.9,4.77))
 		s="Już lecę, Grażynko!"
 	if idx!=previous_line:
 		previous_line=idx
@@ -866,7 +898,7 @@ func solid(p,pad=.8,y=0.0):
 	return false
 
 func radius():
-	return .55 if stage=="Home" else (1.29 if stage=="Shop" else 1.04)
+	return .58 if stage=="Home" else (1.29 if stage=="Shop" else 1.12)
 
 func create_guide():
 	nav.region=Rect2i(-60,-60,121,121)
@@ -944,12 +976,12 @@ func follow():
 	else:
 		hero.visible=dist>1.18
 	if dist<=1.18:
-		look(hero.position+Vector3.UP*1.99,hero.position+f*3+Vector3.UP*(1.99-1.6*pitch))
+		look(hero.position+Vector3.UP*2.45,hero.position+f*3+Vector3.UP*(2.45-1.6*pitch))
 	else:
 		var extra=maxf(0,minf(3.8,5.7*zoom)-dist)
 		var cp=hero.position-f*dist*cos(pitch)
 		cp.y=clampf(1.48+dist*sin(pitch)+extra*.34,.48,4.12 if stage=="Home" else 5.4)
-		look(cp,hero.position+f*((1.54 if stage=="Home" else .82)+extra*.72)+Vector3.UP*(1.24+maxf(0,1-zoom)*.69+maxf(0,-pitch)*4.0))
+		look(cp,hero.position+f*((1.54 if stage=="Home" else .82)+extra*.72)+Vector3.UP*(1.55+maxf(0,1-zoom)*.69+maxf(0,-pitch)*4.0))
 
 func customer(x,z):
 	var loc=Vector3(x,0,z)
@@ -1072,6 +1104,13 @@ func encounters(dt):
 				lose()
 				return
 
+# World position of a bag whose handles sit in the character's right-hand slot.
+func hanging(who,size):
+	var hand=who.skeleton.global_transform*who.skeleton.get_bone_global_pose(who.arm_bones[0][3])
+	var out=hand.origin-who.skeleton.global_position
+	out.y=0
+	return hand.origin+out.normalized()*.07+Vector3.DOWN*(.84*size+.04)*(PEOPLE if size<1.0 else 1.0)
+
 func walk_tick(dt,input):
 	yaw+=(int(Input.is_key_pressed(KEY_E))-int(Input.is_key_pressed(KEY_Q)))*dt*2.35
 	var power=minf(1,input.length())
@@ -1085,6 +1124,10 @@ func walk_tick(dt,input):
 	var impulse=sin(PI*maxf(0,attack)/.53)
 	rig.step(walk,minf(1,speed*.18),.14*impulse,mode=="home")
 	if mode!="home":rig.grip(hero,Vector3(.39,1.11,.215))
+	elif hero.has_node("Carried"):
+		var bag=hero.get_node("Carried")
+		bag.global_position=hanging(rig,BAG_SCALE)
+		bag.global_rotation.y=hero.global_rotation.y+PI/2
 	var task=""
 	var target=Vector3.ZERO
 	var bar=1-maxf(0,cooldown)/1.05
@@ -1113,7 +1156,11 @@ func walk_tick(dt,input):
 				return
 			if item==2:keyring.visible=false
 			else:pickups[item].visible=false
-			if item==0:spawn("Bag",Vector3(.541,.515,.17),hero).scale=Vector3.ONE*.66
+			if item==0:
+				var bag=spawn("Bag",Vector3.ZERO,hero)
+				bag.name="Carried"
+				bag.scale=Vector3.ONE*BAG_SCALE
+				for part in bag.find_children("*","VisualInstance3D",true,false):part.layers=PLAYER_LAYER
 			tell(["Siatka jest!","Teraz klucze. Gdzieś w kuchni…","Klucze są! Możesz wyjść lub szukać bombek."][item])
 			beep(1.5)
 			item+=1
@@ -1223,7 +1270,7 @@ func space_carts():
 			var front=field[j]
 			if front.s>=finish or front.s-back.s>3.9:continue
 			var bend=absf(sample_course(front.s).z-sample_course(back.s).z)
-			var gap=2.65+minf(1.18,bend*1.25)
+			var gap=2.65*1.15+minf(1.18,bend*1.25)
 			if front.s-back.s>=gap:continue
 			var sign_side=1.0 if back.lane>=front.lane else -1.0
 			var side=front.lane+sign_side*(1.24+minf(.55,bend))
@@ -1391,7 +1438,7 @@ func tug():
 	tug_delay=0
 	attack=0
 	pulls=3-rank
-	tray=spawn("Tray",Vector3(23,1.36,-19.98))
+	tray=spawn("Tray",Vector3(23,1.36*PEOPLE,-19.98))
 	tray.scale=Vector3.ONE*.59
 	for child in tray.get_children():child.position.y-=1
 
@@ -1407,7 +1454,7 @@ func tug_tick(dt):
 	var actor=hero.get_node("Actor")
 	var side=smoothstep(0,.31,age)*(1-smoothstep(5.18,5.5,age))
 	var stride=smoothstep(.3,.62,age)*(1-smoothstep(4.83,5.17,age))
-	actor.position=Vector3(-1.27*side,.043*absf(sin(age*16))*(side-stride),.83-1.18*stride)
+	actor.position=Vector3(-1.27*side/PEOPLE,.043*absf(sin(age*16))*(side-stride),(.68-1.03*stride)/PEOPLE)
 	actor.rotation.y=PI+.34*(side-stride)
 	rig.step(age*16,side-stride,.062*stride+.21*tug_delay)
 	enemy_rig.step(age*9,.12,.08)
@@ -1417,7 +1464,7 @@ func tug_tick(dt):
 	var arc=clampf(release*1.32,0,1) if carp else 0.0
 	var slide=smoothstep(0,1,arc)
 	if tray.get_parent()==level:
-		tray.position=Vector3(23-1.27*step*(1-slide),1.36+.037*sin(age*7)+.33*sin(PI*arc)-.28*slide,-19.985+.105*effort+shake+(.25*slide if carp else -release*1.52))
+		tray.position=Vector3(23-1.27*step*(1-slide),1.36*PEOPLE+.037*sin(age*7)+.33*sin(PI*arc)-.28*slide,-19.985+.105*effort+shake+(.25*slide if carp else -release*1.52))
 		tray.rotation=Vector3(-.19+.07*sin(age*9),.09*sin(age*5),.084*sin(age*16)*(1-release))
 		if arc>=1:
 			tray.reparent(hero,false)
@@ -1426,7 +1473,7 @@ func tug_tick(dt):
 	var tension=smoothstep(.42,.66,age)*(1-smoothstep(4.4,4.77,age))
 	rig.grip(tray,Vector3(.77,.06,.12),-1,tension)
 	enemy_rig.grip(tray,Vector3(.77,.06,-.12),1,tension if carp else 1.0)
-	look(Vector3(19.12+.34*sin(age*.57),1.97,-19.28),Vector3(22.07,1.26,-19.83))
+	look(Vector3(18.7+.34*sin(age*.57),2.5,-19.28),Vector3(22.07,1.65,-19.83))
 	hud("Ostatni karp   •   %.1f s"%maxf(0,4.4-age),"Spacja • szarpnij   |   Miejsce %d/3"%rank,"Chwyt   %d / 6"%pulls,pulls/6.0,"Wyrywaj!" if age<4.4 else ("Karp jest twój!" if carp else "Sprzed nosa!"))
 	if age>=5.5:
 		mode="checkout"
@@ -1523,7 +1570,11 @@ func finale():
 	wife=spawn("Wife",Vector3(1.14,0,-1.62))
 	wife_rig=Rig.new(wife)
 	prize=spawn("Bag",Vector3(-.51,1.13,-.65))
-	if carp:spawn("Tray",Vector3(0,.14,0),prize).scale=Vector3.ONE*.7
+	prize.scale=Vector3.ONE*PEOPLE
+	if carp:
+		var fish=spawn("Tray",Vector3(0,.5,0),prize)
+		fish.scale=Vector3.ONE*.45
+		for child in fish.get_children():child.position.y-=1
 	else:
 		for s in [-1,1]:spawn("Jar",Vector3(s*.219,.68,0),prize).scale=Vector3.ONE*.85
 	previous_line=-1
@@ -1532,13 +1583,16 @@ func finale():
 func final_tick():
 	var wave=smoothstep(13.6,14.6,age)
 	if age>8 and not is_instance_valid(confetti):confetti=celebration()
-	rig.arms[0].rotation.z=-wave*(2.4+.31*sin(age*8))
-	wife_rig.arms[1].rotation.z=wave*(2.5+.33*sin(age*7))
-	rig.head.rotation.y=.23*sin(age*2)
-	wife_rig.head.rotation.x=.096*sin(age*4)
+	rig.step(0,0)
+	wife_rig.step(0,0)
+	rig.wave(0,wave,age)
+	wife_rig.wave(1,wave,age*.9)
+	rig.look(0,.23*sin(age*2))
+	wife_rig.look(.096*sin(age*4),0)
 	hero.rotation.y=.72+.19*sin(age*1.7)
 	wife.rotation.y=-.84+.16*sin(age*1.5)
-	prize.position.y=maxf(.12,1.22-age*.38)
+	# The bag stays in Janusz's hand, then he puts it down.
+	prize.position=hanging(rig,PEOPLE).lerp(Vector3(-.51,.12,-.65),smoothstep(1.0,2.6,age))
 	var idx=0
 	for t in [2.12,5,8,11.1,14.4]:
 		if age>=t:idx+=1
@@ -1549,8 +1603,8 @@ func final_tick():
 	if idx==5:
 		hero.rotation.y=2.98
 		wife.rotation.y=-.18
-		look(Vector3(0,1.8,2.6+(age-14.4)*.51),Vector3(0,1.43,-1.52))
-	elif idx==1:look(Vector3(-.46,1.92,.8),wife.position+Vector3.UP*1.55)
+		look(Vector3(0,2.25,3.1+(age-14.4)*.51),Vector3(0,1.8,-1.52))
+	elif idx==1:look(Vector3(-.46,2.4,1.1),wife.position+Vector3.UP*2.0)
 	elif idx==2:look(Vector3(.65,1.1,1.9-(age-5)*.24),Vector3(-.67,.88,-.73))
 	else:look(Vector3(1.08+sin(age*.27)*1.46,2.38+sin(age*.31)*.27,5.1+cos(age*.46)*.81),Vector3(-.11,1.27,-1.29))
 	hud("Wesołych Świąt!","Spacja • pomiń finał","W domu",age/17.65,msg)

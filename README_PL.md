@@ -26,7 +26,7 @@ APK: w Godot 4.4.1 zainstaluj szablony eksportu, ustaw Android SDK i JDK 17 w us
 
 ## Edycja
 
-Main.tscn buduje grę podczas uruchomienia. Poszczególne lokacje otwieraj bezpośrednio z katalogu scenes. Modele znajdują się w models. Po przesunięciu ścian sprawdź też granice ruchu w metadanych Routes.res. Skrypt game.gd prowadzi kampanię, road.gd odpowiada za jazdę, interface.gd za interfejs, a rig.gd za proceduralną animację postaci na przegubach Node3D z IK. Postacie składają się z osobnych części bez ciągłej siatki deformowanej przez Skeleton3D.
+Main.tscn buduje grę podczas uruchomienia. Poszczególne lokacje otwieraj bezpośrednio z katalogu scenes. Modele znajdują się w models. Po przesunięciu ścian sprawdź też granice ruchu w metadanych Routes.res. Skrypt game.gd prowadzi kampanię, road.gd odpowiada za jazdę, interface.gd za interfejs, a rig.gd za animację postaci: odtwarza klipy idle, walk, run i wave na Skeleton3D i dokłada IK dłoni. Postacie to skinowane modele w models/human, z teksturami w textures/humans. Generuje je tools/make_humans.py (zmiany w CAST, potem ponowne uruchomienie skryptu; instrukcja w nagłówku pliku).
 
 ## Testy i eksport
 

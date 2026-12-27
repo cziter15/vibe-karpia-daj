@@ -65,6 +65,14 @@ func run():
 		game.graphics(page)
 		check(game.ui.list.get_child_count()==5,"Graphics page "+str(page+1))
 	game.menu()
+	for id in ["Player","Wife","Person0","Person1","Person2","Person3","Rival0","Rival1","Trolley"]:
+		var model=load("res://models/%s.tscn"%id).instantiate()
+		root.add_child(model)
+		var r=preload("res://scripts/rig.gd").new(model)
+		var thigh=r.skeleton.find_bone("thigh_L")
+		r.step(PI/2,.5)
+		check(r.skeleton.get_bone_count()==19 and r.skeleton.get_bone_pose_rotation(thigh).get_angle()>.2,"Animated skeleton "+id)
+		model.free()
 	for win in [true,false]:
 		game.start()
 		game.set_physics_process(false)

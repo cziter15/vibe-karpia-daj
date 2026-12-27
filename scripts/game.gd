@@ -165,9 +165,9 @@ func quit_game():
 
 func help_page():
 	if ui.mobile:
-		ui.dialog("Jak grać?","Lewy kciuk • ruch i jazda\nPrawy kciuk • obrót kamery\n⚡ • pchnięcie, chwyt, powrót auta\n✦ • szukaj bombek\nII • pauza\nKasa • dotknij ekranu",[["Wróć",menu]])
+		ui.dialog("Jak grać?","Lewy kciuk • ruch i jazda\nPrawy kciuk • obrót kamery\n⚡ • pchnięcie, chwyt, powrót auta\n✦ • szukaj bombek\nII • pauza\nKasa • przeciągaj produkty",[["Wróć",menu]])
 		return
-	ui.dialog("Jak grać?","WASD lub strzałki • ruch     Shift • bieg\nMysz • obrót     Kółko • zoom     F • bombki\nSpacja • pchnięcie lub chwyt     R • powrót auta\nWózek • najedź na strzałki turbo     Kasa • mysz\nEsc • pauza      F11 • pełny ekran",[["Wróć",menu]])
+	ui.dialog("Jak grać?","WASD lub strzałki • ruch     Shift • bieg\nMysz • obrót     Kółko • zoom     F • bombki\nSpacja • pchnięcie lub chwyt     R • powrót auta\nWózek • najedź na strzałki turbo     Kasa • przeciągaj\nEsc • pauza      F11 • pełny ekran",[["Wróć",menu]])
 
 func archive():
 	var pics=["wroclaw","warszawa","parking","karpie"]
@@ -576,6 +576,7 @@ func spawn(id,pos=Vector3.ZERO,parent=null):
 	# Children of a person (the carried bag) inherit the factor already.
 	if id in PEOPLE_IDS:n.scale=Vector3.ONE*PEOPLE
 	(level if parent==null else parent).add_child(n)
+	if id in ["Trolley","Rival0","Rival1"]:new_cart(n,id!="Trolley")
 	n.position=pos
 	if id in ["Car1","Car2","Car3"]:
 		# Local +Z points towards the front bumper on traffic models.
@@ -596,6 +597,18 @@ func spawn(id,pos=Vector3.ZERO,parent=null):
 		for part in n.find_children("*","VisualInstance3D",true,false):
 			part.layers=PLAYER_LAYER
 	return n
+
+# Replaces the blocky basket of the saved models. Goods, shadow and the person stay.
+func new_cart(n,rival):
+	for part in ["Part_2_196","Part_2_205","Part_2_163","Part_3_197"]:
+		var old=n.get_node_or_null(part)
+		if old!=null:old.visible=false
+	var cart=preload("res://scripts/cart.gd").new()
+	n.add_child(cart)
+	# Rival carts face +Z and have their handle at z=-0.283.
+	if rival:
+		cart.rotation.y=PI
+		cart.position.z=-.068
 
 func set_zoom(value):
 	zoom=value

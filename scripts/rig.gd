@@ -22,17 +22,18 @@ func _init(model):
 	for s in ["L","R"]:
 		arm_bones.append(ARM.map(func(b):return skeleton.find_bone(b+"_"+s)))
 
+# Clips play reversed (end to start), so sample at 1-at.
 func turn(id,bone,at):
 	var c=clips[id]
 	var tracks=c.tracks.get(bone,{})
 	if not tracks.has(Animation.TYPE_ROTATION_3D):return Quaternion.IDENTITY
-	return c.clip.rotation_track_interpolate(tracks[Animation.TYPE_ROTATION_3D],at*c.clip.length)
+	return c.clip.rotation_track_interpolate(tracks[Animation.TYPE_ROTATION_3D],(1.0-at)*c.clip.length)
 
 func place(id,bone,at):
 	var c=clips[id]
 	var tracks=c.tracks.get(bone,{})
 	if not tracks.has(Animation.TYPE_POSITION_3D):return skeleton.get_bone_rest(bone).origin
-	return c.clip.position_track_interpolate(tracks[Animation.TYPE_POSITION_3D],at*c.clip.length)
+	return c.clip.position_track_interpolate(tracks[Animation.TYPE_POSITION_3D],(1.0-at)*c.clip.length)
 
 # free=false leaves the arms alone, because grip() is driving them.
 func step(phase,power,lean=0.0,free=true):

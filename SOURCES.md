@@ -43,3 +43,6 @@ Wersja 7 zawiera sześć wygenerowanych osobno ilustracji ładowania, nowe tło 
 
 ## Wersja 9
 Wygenerowano nowe kadry menu, parkingu i powrotu oraz tekstury parkietu, gresu i śniegu. Opady są generowane w czasie rzeczywistym.
+
+## Zmiany w plikach zdjęć
+warszawa.jpg, parking.jpg i karpie.jpg zmniejszono do najwyżej 1600 px na dłuższym boku i zapisano ponownie jako JPEG; autorzy i licencje bez zmian.

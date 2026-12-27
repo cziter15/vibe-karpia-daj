@@ -16,7 +16,13 @@ Rozpakuj ZIP, zaimportuj project.godot w Godot 4.4.1 Standard i poczekaj na impo
 - Podczas chodzenia poruszaj myszą bez klikania, aby obracać kamerę. Q i E też działają. Esc zwalnia kursor.
 - Spacja obsługuje akcję etapu, przepychanie i szarpanie ryby. Podczas jazdy można też użyć R.
 - Przy kasie kliknij ekran, wybierz rybę, użyj wagi, sprawdź kwotę, zapłać przy terminalu i odbierz paragon. Klawisze 1–3 wybierają produkt, Enter przechodzi dalej.
-- Esc otwiera pauzę, M wycisza dźwięk, F11 przełącza pełny ekran.
+- Esc otwiera pauzę, M wycisza dźwięk, F11 przełącza pełny ekran. Przełączenie na inne okno włącza pauzę, a wyciszenie zapisuje się w user://audio.cfg.
+
+## Telefon
+
+Lewy kciuk steruje ruchem i jazdą, przeciąganie po prawej stronie obraca kamerę. ⚡ to akcja, ✦ szukanie bombek w domu, II pauza. Telefon startuje na profilu Niski.
+
+APK: w Godot 4.4.1 zainstaluj szablony eksportu, ustaw Android SDK i JDK 17 w ustawieniach edytora, potem wyeksportuj preset Android.
 
 ## Edycja
 
@@ -28,6 +34,6 @@ Po imporcie uruchom z katalogu projektu `godot --headless --path . --script res:
 
 ## Zmiany w wersji 4
 
-W menu i podczas pauzy wybierz Ustawienia → Grafika szczegółowa. Trzy strony mieszczą dziewięć opcji. Zmiany zapisują się w user://video.cfg. Zmiana profilu nadpisuje ręczne ustawienia. Przy słabszej karcie zacznij od obniżenia skali 3D i MSAA.
+W menu i podczas pauzy wybierz Ustawienia → Grafika szczegółowa. Trzy strony mieszczą dziewięć opcji. Zmiany zapisują się w user://video.cfg. Zmiana profilu nadpisuje ręczne ustawienia. Profil Średni dodaje poświatę i korekcję kolorów, a Wysoki i Ultra także cienie kontaktowe (SSAO, tylko Forward+). Przy słabszej karcie zacznij od obniżenia skali 3D i MSAA.
 
 Courtyard.tscn to podwórko widoczne w oknach. Osobna kamera śledzi kamerę mieszkania. W Parking.tscn duże grupy obiektów są podzielone przestrzennie. W sklepie hamowanie zwiększa kontrolę nad skrętem, a jazda za rywalem przyspiesza regenerację siły. Spacja pozwala mocniej odepchnąć rywala w kontakcie. Klienci korzystają z siatki nawigacji i ustępują przy podejściu do kasy.

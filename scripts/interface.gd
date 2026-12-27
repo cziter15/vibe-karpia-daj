@@ -41,6 +41,13 @@ const CARDS={
 var touches={}
 var stick=Vector2.ZERO
 var touch_pad
+var pause_button
+var bonus_button
+var look_touches={}
+# Touch button centres in 1280x720 canvas coordinates.
+const PAUSE_AT=Vector2(1000,56)
+const BONUS_AT=Vector2(1160,350)
+const ACTION_AT=Vector2(1160,555)
 var mobile=false
 var heading_font
 var body_font
@@ -111,6 +118,18 @@ func button(parent,value,x,y,w,h,action,primary=false):
 	b.pressed.connect(action)
 	return b
 
+func touch_disc(parent,centre,radius):
+	var n=Panel.new()
+	parent.add_child(n)
+	n.position=centre-Vector2.ONE*radius
+	n.size=Vector2.ONE*radius*2
+	var style=StyleBoxFlat.new()
+	style.bg_color=Color(0.03,0.09,0.18,.62)
+	style.set_corner_radius_all(radius)
+	n.add_theme_stylebox_override("panel",style)
+	n.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	return n
+
 func _init(owner):
 	game=owner
 	body_font=load("res://fonts/barlow.ttf")
@@ -153,12 +172,17 @@ func _init(owner):
 	fill(race_box,Color("284161"),16,99,208,10).scale=Vector2.ONE
 	charge=fill(race_box,Color("40efd7"),16,99,208,10)
 	charge.scale=Vector2.ONE
-	mobile=DisplayServer.is_touchscreen_available()
+	mobile=OS.has_feature("mobile") or DisplayServer.is_touchscreen_available()
 	touch_pad=rect(info,Control.new(),0,0,1280,720)
 	touch_pad.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	touch_pad.visible=mobile
+	for disc in [[PAUSE_AT,40],[ACTION_AT,62]]:touch_disc(touch_pad,disc[0],disc[1])
 	label(touch_pad,"◉",45,480,150,150,105,Color(1,1,1,.56),1)
 	label(touch_pad,"⚡",1085,480,150,150,86,gold,1)
+	pause_button=label(touch_pad,"II",950,16,100,80,44,Color(1,1,1,.8),1)
+	bonus_button=label(touch_pad,"✦",1110,300,100,100,72,gold,1)
+	var bonus_disc=touch_disc(bonus_button,Vector2(50,50),50)
+	bonus_disc.show_behind_parent=true
 	panel=rect(layer,Control.new(),0,0,1280,720)
 	fill(panel,Color("04102660"),0,0,1280,720)
 	fill(panel,Color("07182ef5"),50,60,540,600)
@@ -230,8 +254,7 @@ func dialog(heading,description,options,image=""):
 		b.custom_minimum_size=Vector2(470,48)*0.8
 		b.mouse_entered.connect(select_button.bind(i))
 	select_button(old_choice)
-	stick=Vector2.ZERO
-	touches.clear()
+	release_touches()
 
 func show_loading(id):
 	if loading_tween and loading_tween.is_valid():loading_tween.kill()
@@ -274,16 +297,28 @@ func play():
 	info.visible=true
 	arrow.visible=false
 
+func release_touches():
+	touches.clear()
+	look_touches.clear()
+	stick=Vector2.ZERO
+
 func touchscreen(e):
-	if not mobile or not info.visible:return
+	if not mobile:return
+	# Releases must be seen even when a dialog already covers the controls.
+	if e is InputEventScreenTouch and not e.pressed:
+		look_touches.erase(e.index)
+		if touches.erase(e.index):stick=Vector2.ZERO
+		return
+	if not info.visible:return
+	bonus_button.visible=game.mode=="home"
 	if e is InputEventScreenTouch:
-		if e.pressed and e.position.y>305:
-			if e.position.x<500:
-				touches[e.index]=e.position
-				stick=Vector2.ZERO
-			elif e.position.x>950:game.action()
-		elif touches.has(e.index):
-			touches.erase(e.index)
-			stick=Vector2.ZERO
-	if e is InputEventScreenDrag and touches.has(e.index):
-		stick=((e.position-touches[e.index])*Vector2(1,-1)/76.0).limit_length(1)
+		if e.position.distance_to(PAUSE_AT)<60:game.pause()
+		elif game.mode=="home" and e.position.distance_to(BONUS_AT)<60:game.toggle_clue()
+		elif e.position.distance_to(ACTION_AT)<95:game.action()
+		elif e.position.x<500 and e.position.y>305:
+			if touches.is_empty():touches[e.index]=e.position
+		else:look_touches[e.index]=true
+	elif e is InputEventScreenDrag:
+		if touches.has(e.index):
+			stick=((e.position-touches[e.index])*Vector2(1,-1)/76.0).limit_length(1)
+		elif look_touches.has(e.index):game.turn_camera(e.relative*2.0)

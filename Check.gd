@@ -15,6 +15,52 @@ func run():
 	root.add_child(game)
 	game.set_physics_process(false)
 	game.mute()
+	# Touch controls, simulated with synthetic events.
+	game.start()
+	game.set_physics_process(false)
+	game.begin_walk()
+	game.ui.mobile=true
+	var touch=func(index,at,down=true):
+		var e=InputEventScreenTouch.new()
+		e.index=index
+		e.position=at
+		e.pressed=down
+		game.ui.touchscreen(e)
+	var drag=func(index,at,by):
+		var e=InputEventScreenDrag.new()
+		e.index=index
+		e.position=at
+		e.relative=by
+		game.ui.touchscreen(e)
+	var yaw_before=game.yaw
+	touch.call(0,Vector2(200,500))
+	drag.call(0,Vector2(200,420),Vector2(0,-80))
+	touch.call(1,Vector2(800,300))
+	drag.call(1,Vector2(850,300),Vector2(50,0))
+	check(game.ui.stick.y>.9 and game.yaw>yaw_before,"Move and look with two fingers")
+	touch.call(0,Vector2(200,420),false)
+	check(game.ui.stick==Vector2.ZERO,"Stick released")
+	touch.call(2,game.ui.BONUS_AT)
+	check(game.clue,"Touch ornament search")
+	touch.call(3,game.ui.PAUSE_AT)
+	check(game.mode=="paused","Touch pause")
+	game.go_back()
+	check(game.mode=="home","Back button resumes")
+	game.ui.mobile=false
+	# Retrying a failed stage must not keep the counters of the failed attempt.
+	game.start()
+	game.set_physics_process(false)
+	game.parking()
+	game.hits=7
+	game.lose()
+	game.retry()
+	check(game.mode=="parking" and game.hits==0,"Retry restores counters")
+	game._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	check(game.mode=="paused","Focus loss pauses")
+	game._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	check(game.mode=="paused","Second focus loss keeps the pause")
+	game.pause()
+	check(game.mode=="parking","Resume after focus loss")
 	for page in 3:
 		game.graphics(page)
 		check(game.ui.list.get_child_count()==5,"Graphics page "+str(page+1))

@@ -1,5 +1,7 @@
 [gd_scene load_steps=31 format=3]
 
+[ext_resource type="ArrayMesh" path="res://meshes/glove_l.res" id="glove_l"]
+[ext_resource type="ArrayMesh" path="res://meshes/glove_r.res" id="glove_r"]
 [ext_resource type="ArrayMesh" path="res://meshes/boot.res" id="n_boot"]
 [ext_resource type="ArrayMesh" path="res://meshes/limb.res" id="n_limb"]
 [ext_resource type="Material" path="res://materials/mat_200.tres" id="1_eta0i"]
@@ -68,18 +70,6 @@ transform_format = 1
 instance_count = 2
 mesh = ExtResource("8_7ryxb")
 buffer = PackedFloat32Array(0.458, 0, 0, 0, 0, 0.046, 0, 0.144, 0, 0, 0.446, 0.012, 0.458, 0, 0, 0, 0, 0.046, 0, 0.144, 0, 0, 0.446, 0.012)
-
-[sub_resource type="MultiMesh" id="MultiMesh_w8shb"]
-transform_format = 1
-instance_count = 6
-mesh = ExtResource("3_6k6ep")
-buffer = PackedFloat32Array(0.102, 0, 0, 0, 0, 0.127, 0, 0, 0, 0, 0.097, 0, 0.048, 0, 0, 0.073, 0, 0.083, 0, 0.023, 0, 0, 0.05, 0.046, 0.029, 0, 0, -0.0645, 0, 0.073, 0, -0.066, 0, 0, 0.052, 0.049, 0.029, 0, 0, -0.0215, 0, 0.073, 0, -0.066, 0, 0, 0.052, 0.049, 0.029, 0, 0, 0.0215, 0, 0.073, 0, -0.066, 0, 0, 0.052, 0.049, 0.029, 0, 0, 0.0645, 0, 0.073, 0, -0.066, 0, 0, 0.052, 0.049)
-
-[sub_resource type="MultiMesh" id="MultiMesh_lh0f5"]
-transform_format = 1
-instance_count = 6
-mesh = ExtResource("3_6k6ep")
-buffer = PackedFloat32Array(0.102, 0, 0, 0, 0, 0.127, 0, 0, 0, 0, 0.097, 0, 0.048, 0, 0, -0.073, 0, 0.083, 0, 0.023, 0, 0, 0.05, 0.046, 0.029, 0, 0, -0.0645, 0, 0.073, 0, -0.066, 0, 0, 0.052, 0.049, 0.029, 0, 0, -0.0215, 0, 0.073, 0, -0.066, 0, 0, 0.052, 0.049, 0.029, 0, 0, 0.0215, 0, 0.073, 0, -0.066, 0, 0, 0.052, 0.049, 0.029, 0, 0, 0.0645, 0, 0.073, 0, -0.066, 0, 0, 0.052, 0.049)
 
 [node name="Wife" type="Node3D"]
 
@@ -192,9 +182,9 @@ mesh = ExtResource("3_6k6ep")
 [node name="Wrist_L" type="Node3D" parent="Pelvis/Spine/Chest/Clavicle_L/Shoulder_L/Elbow_L"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.423, 0)
 
-[node name="Part_3_124" type="MultiMeshInstance3D" parent="Pelvis/Spine/Chest/Clavicle_L/Shoulder_L/Elbow_L/Wrist_L"]
+[node name="Part_3_124" type="MeshInstance3D" parent="Pelvis/Spine/Chest/Clavicle_L/Shoulder_L/Elbow_L/Wrist_L"]
 material_override = ExtResource("16_ue8qn")
-multimesh = SubResource("MultiMesh_w8shb")
+mesh = ExtResource("glove_l")
 
 [node name="Clavicle_R" type="Node3D" parent="Pelvis/Spine/Chest"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, 0.1, 0)
@@ -223,9 +213,9 @@ mesh = ExtResource("3_6k6ep")
 [node name="Wrist_R" type="Node3D" parent="Pelvis/Spine/Chest/Clavicle_R/Shoulder_R/Elbow_R"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.423, 0)
 
-[node name="Part_3_124" type="MultiMeshInstance3D" parent="Pelvis/Spine/Chest/Clavicle_R/Shoulder_R/Elbow_R/Wrist_R"]
+[node name="Part_3_124" type="MeshInstance3D" parent="Pelvis/Spine/Chest/Clavicle_R/Shoulder_R/Elbow_R/Wrist_R"]
 material_override = ExtResource("16_ue8qn")
-multimesh = SubResource("MultiMesh_lh0f5")
+mesh = ExtResource("glove_r")
 
 [node name="Thigh_L" type="Node3D" parent="Pelvis"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.16, 0, 0)

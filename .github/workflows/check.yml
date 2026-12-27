@@ -1,0 +1,32 @@
+name: Check
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  campaign:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GODOT: Godot_v4.4.1-stable_linux.x86_64
+      BASE: https://github.com/godotengine/godot-builds/releases/download/4.4.1-stable
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download Godot
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -sSfLO "$BASE/$GODOT.zip"
+          curl -sSfLO "$BASE/SHA512-SUMS.txt"
+          grep " $GODOT.zip\$" SHA512-SUMS.txt | sha512sum -c -
+          unzip -q "$GODOT.zip"
+      - name: Import assets
+        run: '"$RUNNER_TEMP/$GODOT" --headless --path . --import'
+      - name: Run campaign test
+        shell: bash
+        run: |
+          "$RUNNER_TEMP/$GODOT" --headless --path . --script res://Check.gd 2>&1 | tee check.log
+          grep -q '^RESULT: 0$' check.log

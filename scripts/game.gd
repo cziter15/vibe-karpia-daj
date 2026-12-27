@@ -52,6 +52,9 @@ var snow
 var marker
 var gate=0.0
 var muted=false
+var record=false
+# Counters as they were when the current stage began, restored on retry.
+var checkpoint=[0,0]
 var quality=1
 var confetti
 var voices=[]
@@ -72,7 +75,11 @@ const TTS_CLIPS={
 "Karpia nie ma, ale śledzie mam!":"janusz_4.wav",
 "Hej, hej, karpia daj! Za rok znowu będzie szał!":"janusz_5.wav",
 "Pokój, miłość i rodzina, a w gazetce znów przecena!":"janusz_6.wav",
-"Wesołych Świąt! Dużo zdrowia i spokoju!":"janusz_7.wav"}
+"Wesołych Świąt! Dużo zdrowia i spokoju!":"janusz_7.wav",
+"Jeszcze jeden za mną!":"janusz_8.wav",
+"Ale ciasno!":"janusz_9.wav",
+"Teraz prosto do sklepu!":"janusz_10.wav",
+"Osz ty leśna świnio!":"janusz_11.wav"}
 var nav=AStarGrid2D.new()
 var nav_timer=0.0
 var waypoint=Vector3.ZERO
@@ -124,7 +131,9 @@ func _ready():
 	ui=Interface.new(self)
 	read_options()
 	fade=ui.fade
-	if DisplayServer.get_name()!="headless":voices=DisplayServer.tts_get_voices_for_language("pl")
+	if DisplayServer.get_name()!="headless":
+		voices=DisplayServer.tts_get_voices_for_language("pl")
+		read_sound()
 	tts_player=AudioStreamPlayer.new()
 	add_child(tts_player)
 	tts_player.finished.connect(_play_next_clip)
@@ -150,6 +159,9 @@ func quit_game():
 	get_tree().quit()
 
 func help_page():
+	if ui.mobile:
+		ui.dialog("Jak grać?","Lewy kciuk • ruch i jazda\nPrawy kciuk • obrót kamery\n⚡ • pchnięcie, chwyt, powrót auta\n✦ • szukaj bombek\nII • pauza\nKasa • dotknij ekranu",[["Wróć",menu]])
+		return
 	ui.dialog("Jak grać?","WASD lub strzałki • ruch     Shift • bieg\nMysz • obrót     Kółko • zoom     F • bombki\nSpacja • pchnięcie lub chwyt     R • powrót auta\nWózek • najedź na strzałki turbo     Kasa • mysz\nEsc • pauza      F11 • pełny ekran",[["Wróć",menu]])
 
 func archive():
@@ -171,10 +183,14 @@ var graphics_page=0
 var custom_profile=false
 
 func read_options():
+	# Phones start on the low profile. A saved choice overrides it.
+	if OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios"):
+		quality=0
+		options=[1,0,1,1,0,1,1,0,1]
 	var config=ConfigFile.new()
 	if config.load("user://video.cfg")==OK:
 		custom_profile=config.get_value("video","custom",false)
-		quality=clampi(int(config.get_value("video","quality",1)),0,3)
+		quality=clampi(int(config.get_value("video","quality",quality)),0,3)
 		for i in options.size():
 			options[i]=clampi(int(config.get_value("video",str(i),options[i])),0,VALUES[i].size()-1)
 	apply_options()
@@ -185,6 +201,7 @@ func apply_options():
 	vp.msaa_3d=options[1]
 	Engine.max_fps=[30,60,90,120,0][options[2]]
 	if DisplayServer.get_name()!="headless":DisplayServer.window_set_vsync_mode(options[3])
+	post_effects()
 	env.tonemap_exposure=[.87,1.,1.17][options[8]]
 	$Sun.directional_shadow_max_distance=[12,18,29,42][options[4]]
 	$Sun.shadow_enabled=stage=="Parking" and options[4]>0
@@ -200,6 +217,20 @@ func apply_options():
 		if is_instance_valid(emitter):
 			emitter.visible=options[5]>0
 			emitter.multimesh.visible_instance_count=snow_count()
+
+# Screen effects follow the profile. Low keeps them all off.
+func post_effects():
+	env.glow_enabled=quality>=1
+	env.glow_intensity=.55
+	env.glow_bloom=.03
+	env.glow_hdr_threshold=.9
+	env.glow_blend_mode=Environment.GLOW_BLEND_MODE_SCREEN
+	env.ssao_enabled=quality>=2
+	env.ssao_radius=.8
+	env.ssao_intensity=2.2
+	env.adjustment_enabled=quality>=1
+	env.adjustment_contrast=1.07
+	env.adjustment_saturation=1.04
 
 func save_options():
 	var cfg=ConfigFile.new()
@@ -297,8 +328,24 @@ func _process(_dt):
 		window_camera.fov=cam.fov
 		flakes.position=cam.position-cam.basis.z*15+Vector3.UP*5
 
+func _notification(what):
+	if what==NOTIFICATION_WM_GO_BACK_REQUEST and ui:go_back()
+	# Pause when the player switches to another window.
+	if what==NOTIFICATION_APPLICATION_FOCUS_OUT and ui and not loading and mode!="paused":pause()
+
+func read_sound():
+	var cfg=ConfigFile.new()
+	if cfg.load("user://audio.cfg")==OK and bool(cfg.get_value("audio","muted",false))!=muted:mute()
+
+func save_sound():
+	if DisplayServer.get_name()=="headless":return
+	var cfg=ConfigFile.new()
+	cfg.set_value("audio","muted",muted)
+	cfg.save("user://audio.cfg")
+
 func toggle_settings():
 	mute()
+	save_sound()
 	settings()
 
 func fullscreen():
@@ -409,9 +456,7 @@ func _input(e):
 	if not ui or loading:return
 	ui.touchscreen(e)
 	if e is InputEventKey and e.pressed and not e.echo:
-		if e.keycode==KEY_F and mode=="home":
-			clue=(not clue) and found<5
-			nav_timer=0
+		if e.keycode==KEY_F and mode=="home":toggle_clue()
 		if ui.panel.visible and not ui.actions.is_empty():
 			if e.keycode in [KEY_UP,KEY_DOWN,KEY_W,KEY_S]:
 				ui.select_button(ui.choice+(-1 if e.keycode in [KEY_UP,KEY_W] else 1))
@@ -429,6 +474,7 @@ func _input(e):
 		if e.keycode==KEY_F11:fullscreen()
 		if e.keycode==KEY_M:
 			mute()
+			save_sound()
 			if ui.panel.visible and ui.title.text=="Ustawienia":settings()
 		if e.keycode==KEY_ESCAPE:
 			if mode in ["intro","final"]:action()
@@ -443,13 +489,40 @@ func _input(e):
 		elif e.keycode==KEY_ENTER and mode in ["intro","final"]:action()
 	if mode in FREE_LOOK and not loading:
 		if e is InputEventMouseMotion and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED and e.device!=-1:
-			yaw+=e.screen_relative.x*.0035
-			pitch=clampf(pitch+e.screen_relative.y*.003,-.68,.82)
+			turn_camera(e.screen_relative)
 		if e is InputEventMouseButton and e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
 			# Touchpads report fractions of a notch in "factor".
 			var step=ZOOM_STEP*(e.factor if e.factor>0 else 1.0)
 			if e.button_index==MOUSE_BUTTON_WHEEL_UP:step=-step
 			zoom_target=clampf(zoom_target+step,ZOOM_MIN,ZOOM_MAX)
+
+func toggle_clue():
+	clue=(not clue) and found<5
+	nav_timer=0
+
+func turn_camera(motion):
+	if mode not in FREE_LOOK:return
+	yaw+=motion.x*.0035
+	pitch=clampf(pitch+motion.y*.003,-.68,.82)
+
+# Android back button: go back in dialogs, pause during play.
+func go_back():
+	if loading or mode=="scan":return
+	if ui.panel.visible and not ui.actions.is_empty() and ui.actions[-1][0]=="Wróć":ui.actions[-1][1].call()
+	elif mode=="menu":quit_game()
+	elif mode in ["loss","end"]:menu()
+	else:pause()
+
+const TOUCH_HINTS={
+	"intro":"⚡ pomiń","final":"⚡ pomiń finał",
+	"home":"Lewy kciuk ruch   •   Prawy obrót   •   ✦ bombki",
+	"parking":"Lewy kciuk ruch   •   Prawy obrót   •   ⚡ pchnięcie",
+	"checkout":"Lewy kciuk ruch   •   Prawy obrót   •   ⚡ pchnięcie",
+	"defense":"Lewy kciuk ruch   •   Prawy obrót   •   ⚡ pchnięcie",
+	"drive":"Lewy kciuk: kierownica i gaz   •   ⚡ powrót na drogę",
+	"return":"Lewy kciuk: kierownica i gaz   •   ⚡ powrót na drogę",
+	"race":"Lewy kciuk: skręt, gaz, hamulec   •   ⚡ pchnięcie",
+	"tug":"Stukaj ⚡, żeby szarpać!"}
 
 func action():
 	match mode:
@@ -508,7 +581,7 @@ func look(p,target):
 
 func hud(task,hint,stats,bar=1.0,msg=""):
 	ui.task.text=task
-	ui.hint.text=hint
+	ui.hint.text=TOUCH_HINTS.get(mode,hint) if ui.mobile else hint
 	ui.stats.text=stats
 	ui.progress.value=clampf(bar,0,1)
 	ui.note.text=msg
@@ -741,11 +814,13 @@ func begin_walk():
 	follow()
 
 func drive(back=false):
+	checkpoint=[hits,storno]
 	await load_level("Return" if back else "Forest")
 	mode="return" if back else "drive"
 	road=Road.new(self,back)
 
 func parking():
+	checkpoint=[hits,storno]
 	await load_level("Parking")
 	music("karpia-daj")
 	mode="parking"
@@ -777,6 +852,8 @@ func lose():
 func retry():
 	stop_speech()
 	paused_audio(false)
+	hits=checkpoint[0]
+	storno=checkpoint[1]
 	if previous=="drive":drive()
 	elif previous=="parking":parking()
 	else:race()
@@ -1164,6 +1241,7 @@ func space_carts():
 	race_s=driver.s
 
 func race():
+	checkpoint=[hits,storno]
 	await load_level("Shop")
 	mode="race"
 	setup_pads()
@@ -1293,7 +1371,8 @@ func tug():
 	ui.race_box.visible=false
 	cam.fov=61.0
 	race_side=0.0
-	if DisplayServer.get_name()!="headless" and (best_time==0 or race_time<best_time):
+	record=best_time==0 or race_time<best_time
+	if DisplayServer.get_name()!="headless" and record:
 		best_time=race_time
 		var score=ConfigFile.new()
 		score.set_value("race","best",best_time)
@@ -1375,8 +1454,7 @@ func scan():
 	mode="scan"
 	selected=0
 	ui.info.visible=false
-	ui.touches.clear()
-	ui.stick=Vector2.ZERO
+	ui.release_touches()
 	ui.terminal.begin()
 	say("Witaj w sklepie Lipa. Rozpocznij zakupy.")
 
@@ -1482,7 +1560,7 @@ func receipt():
 	stop_speech()
 	mode="end"
 	var fish="KARP   ×   1" if carp else "ŚLEDZIE   ×   2"
-	ui.dialog("Wesołych Świąt!",fish+"\nBombki   %d / 5     •     Wyścig   %.2f s\nSTORNO   ×   %d\nOdepchniętych klientów   •   %d\nZa rok godzinę wcześniej!"%[found,race_time,storno,hits],[["Zagraj jeszcze raz",start],["Menu główne",menu]])
+	ui.dialog("Wesołych Świąt!",fish+"\nBombki   %d / 5     •     Wyścig   %.2f s%s\nSTORNO   ×   %d\nOdepchniętych klientów   •   %d\nZa rok godzinę wcześniej!"%[found,race_time,"   •   NOWY REKORD!" if record else "",storno,hits],[["Zagraj jeszcze raz",start],["Menu główne",menu]])
 
 func _physics_process(dt):
 	var cursor=Input.MOUSE_MODE_VISIBLE
